@@ -9,6 +9,7 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { BackendWake } from '../../../core/http/backend-wake';
 import { SLOW_AFTER_MS } from '../../../core/http/cold-start';
@@ -48,10 +49,15 @@ export class ContactSection {
   private readonly api = inject(ContactApi);
   private readonly wake = inject(BackendWake);
   private readonly locale = inject(LOCALE_ID).startsWith('es') ? 'es' : 'en';
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
 
   constructor() {
-    const host: HTMLElement = inject(ElementRef).nativeElement;
+    const host = this.host;
     const destroyRef = inject(DestroyRef);
+    // Editing after a successful send hides the stale success message.
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      if (this.state() === 'sent') this.state.set('idle');
+    });
     // Wake the backend while the visitor scrolls towards the form (browser only).
     afterNextRender(() => {
       if (typeof IntersectionObserver === 'undefined') return;
@@ -83,6 +89,7 @@ export class ContactSection {
     this.submitted.set(true);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.focusFirstInvalid();
       return;
     }
     this.state.set('sending');
@@ -97,13 +104,23 @@ export class ContactSection {
       )
       .subscribe({
         next: () => {
-          this.state.set('sent');
           this.submitted.set(false);
           this.form.reset();
+          this.state.set('sent');
         },
         error: (error: unknown) => {
           this.state.set(error instanceof HttpErrorResponse && error.status === 429 ? 'limited' : 'error');
         },
       });
+  }
+
+  /** Submit is a browser event (never runs during prerender), so touching the DOM here is SSR-safe. */
+  private focusFirstInvalid(): void {
+    for (const name of ['name', 'email', 'message'] as const) {
+      if (this.form.controls[name].invalid) {
+        this.host.querySelector<HTMLElement>(`#contact-${name}`)?.focus();
+        return;
+      }
+    }
   }
 }

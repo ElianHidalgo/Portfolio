@@ -146,6 +146,48 @@ describe('ContactSection', () => {
     expect(trap.closest('[aria-hidden="true"]')).not.toBeNull();
   });
 
+  it('focuses the first invalid field on submit', async () => {
+    await submit();
+    expect(document.activeElement?.id).toBe('contact-name');
+
+    type('name', 'Ana');
+    type('email', 'nope');
+    await submit();
+    expect(document.activeElement?.id).toBe('contact-email');
+  });
+
+  it('marks required fields', () => {
+    for (const name of ['name', 'email', 'message']) {
+      expect(field(name).getAttribute('aria-required')).toBe('true');
+    }
+    expect(field('website').hasAttribute('aria-required')).toBe(false);
+  });
+
+  it('clears the success message when the user types again', async () => {
+    fillValid();
+    await submit();
+    http.expectOne(URL).flush(null, { status: 202, statusText: 'Accepted' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(el().querySelector('.contact__feedback--ok')).not.toBeNull();
+
+    type('name', 'B');
+    fixture.detectChanges();
+    expect(el().querySelector('.contact__feedback--ok')).toBeNull();
+    expect(section().dataset['formState']).toBe('idle');
+  });
+
+  it('does not move focus when the form is valid', async () => {
+    sendButton().focus();
+    fillValid();
+    await submit();
+
+    http.expectOne(URL);
+    expect(document.activeElement).not.toBe(field('name'));
+    expect(document.activeElement).not.toBe(field('email'));
+    expect(document.activeElement).not.toBe(field('message'));
+  });
+
   it('never renders a data-state attribute (the prerender guard would reject the page)', () => {
     expect(el().innerHTML).not.toContain('data-state=');
   });

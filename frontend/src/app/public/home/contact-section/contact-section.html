@@ -14,6 +14,7 @@
             formControlName="name"
             autocomplete="name"
             maxlength="100"
+            aria-required="true"
             [attr.aria-invalid]="showError('name')"
             [attr.aria-describedby]="showError('name') ? 'contact-name-error' : null"
           />
@@ -30,6 +31,7 @@
             formControlName="email"
             autocomplete="email"
             maxlength="254"
+            aria-required="true"
             [attr.aria-invalid]="showError('email')"
             [attr.aria-describedby]="showError('email') ? 'contact-email-error' : null"
           />
@@ -47,6 +49,7 @@
           formControlName="message"
           rows="6"
           maxlength="2000"
+          aria-required="true"
           [attr.aria-invalid]="showError('message')"
           [attr.aria-describedby]="showError('message') ? 'contact-message-error' : null"
         ></textarea>
