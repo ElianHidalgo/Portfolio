@@ -1,12 +1,16 @@
-# Portfolio
+# Victor Hidalgo — Portfolio
 
 [![CI](https://github.com/ElianHidalgo/Portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/ElianHidalgo/Portfolio/actions/workflows/ci.yml)
 
-Personal portfolio built as a full-stack showcase: a **Spring Boot** API designed as a modular monolith and an **Angular** front end, published in English and Spanish. Content (profile, skills, projects) will be managed from a private admin panel.
+My personal portfolio, built as a full-stack showcase: a **Spring Boot** API designed as a modular monolith, an **Angular** front end prerendered to static HTML and published in English and Spanish, and a private admin panel to manage the content. It runs entirely on free tiers.
 
 **Live:** https://victor-hidalgo.victorelianhe.workers.dev · API: https://portfolio-api-nthv.onrender.com/api/profile
 
-> Status: **Part 5 — first deployment.** See the [design spec](docs/superpowers/specs/2026-11-14-portafolio-design.md) for the full roadmap.
+![Portfolio home page, light theme](docs/images/portfolio-home.png)
+
+**Stack:** Java 17 · Spring Boot 4 · Spring Modulith · Flyway · PostgreSQL · Angular 22 (SSR prerender, i18n) · Docker Compose · GitHub Actions · Cloudflare Workers · Render · Neon.
+
+See the [design spec](docs/superpowers/specs/2026-11-14-portafolio-design.md) (in Spanish) for the roadmap and decisions.
 
 ## Architecture
 
@@ -18,6 +22,19 @@ portfolio/
   docs/                design spec and implementation plans
 ```
 
+The backend is a modular monolith. Each feature is a top-level package with `web`, `application` and `domain` layers and its own database schema, and `ModularityTests` fails the build if a module reaches into another module's internals (it also generates the module documentation). Arrows mean "depends on":
+
+```mermaid
+flowchart LR
+    profile --> shared
+    projects --> shared
+    contact --> shared
+    auth --> shared
+    publishing
+```
+
+Hosting: the public site is static prerendered HTML on **Cloudflare Workers static assets**, the API is a **Render** free web service, and the database is **Neon** free PostgreSQL.
+
 When running with Docker Compose, **nginx is the single entry point** at `http://localhost:8080`:
 
 | Path | Served by |
@@ -27,6 +44,42 @@ When running with Docker Compose, **nginx is the single entry point** at `http:/
 | `/api/*` | Proxied to the Spring Boot backend |
 
 ## API
+
+`Auth` is **Public**, or **Bearer** (`Authorization: Bearer <token>`, from `POST /api/auth/login`). Every `/api/admin/**` endpoint answers `401` problem JSON without a valid token.
+
+| Method | Path | Auth |
+|---|---|---|
+| GET | `/api/health` | Public |
+| GET | `/api/profile` | Public |
+| GET | `/api/projects` | Public |
+| GET | `/api/projects/{slug}` | Public |
+| POST | `/api/contact` | Public |
+| POST | `/api/auth/login` | Public |
+| GET | `/api/admin/session` | Bearer |
+| GET | `/api/admin/messages` | Bearer |
+| PATCH | `/api/admin/messages/{id}/read` | Bearer |
+| DELETE | `/api/admin/messages/{id}` | Bearer |
+| GET, PUT | `/api/admin/profile` | Bearer |
+| POST | `/api/admin/skills` | Bearer |
+| PUT, DELETE | `/api/admin/skills/{id}` | Bearer |
+| PUT | `/api/admin/skills/order` | Bearer |
+| GET, POST | `/api/admin/projects` | Bearer |
+| GET, PUT, DELETE | `/api/admin/projects/{id}` | Bearer |
+| PUT | `/api/admin/projects/order` | Bearer |
+| POST | `/api/admin/publish` | Bearer |
+| GET | `/api/admin/publish/status` | Bearer |
+
+### API docs
+
+Swagger UI is for local development only. With the compose stack running, open `http://localhost:8080/swagger-ui.html`. With hot reload:
+
+```bash
+cd backend && SPRINGDOC_ENABLED=true ./mvnw spring-boot:run   # then http://localhost:8080/swagger-ui.html
+```
+
+Log in with `POST /api/auth/login` ("Try it out"), paste the token under **Authorize**, then call the `/api/admin/**` operations. The docs are **never enabled in production**: `SPRINGDOC_ENABLED` defaults to `false` and those paths answer 404.
+
+### Endpoint details
 
 | Endpoint | Description |
 |---|---|
@@ -55,7 +108,16 @@ The projects editor (`/es/admin/proyectos/`) works the same way: text and links 
 
 Translatable texts are returned in both languages as `{"es": "...", "en": "..."}`; the front end picks the one for the page's language. Errors use the `application/problem+json` format (RFC 9457).
 
-The backend is a modular monolith: each feature (`profile`, …) is a top-level package with `web`, `application` and `domain` layers, and `ModularityTests` fails the build if a module reaches into another module's internals.
+## Admin panel
+
+A private panel at `/es/admin/` (Spanish only, rendered in the browser, never indexed) manages the content:
+
+- **Inicio**: overview and entry point.
+- **Mensajes**: contact inbox (read/unread, delete).
+- **Perfil**: bilingual profile text and links.
+- **Skills**: add, edit, delete and reorder.
+- **Proyectos**: list (visibility, order) and edit page.
+- **Publicar**: rebuilds the public site through the Cloudflare deploy hook.
 
 ## Prerequisites
 
@@ -71,7 +133,7 @@ docker compose up --build
 
 Open `http://localhost:8080`. No `.env` file is needed; defaults are used.
 
-API docs: `http://localhost:8080/swagger-ui.html` (Swagger UI). Log in with `POST /api/auth/login` ("Try it out"), paste the token under **Authorize**, then call the `/api/admin/**` operations. The docs exist only where `SPRINGDOC_ENABLED=true` (the compose stack sets it); by default, as in production, those paths answer 404.
+API docs (local only): `http://localhost:8080/swagger-ui.html`, see [API docs](#api-docs).
 
 ## Develop with hot reload
 
