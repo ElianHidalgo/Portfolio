@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, ElementRef, LOCALE_ID, afterNextRender, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, Injector, LOCALE_ID, afterNextRender, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormControl,
@@ -9,7 +10,6 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { BackendWake } from '../../../core/http/backend-wake';
 import { SLOW_AFTER_MS } from '../../../core/http/cold-start';
@@ -49,10 +49,10 @@ export class ContactSection {
   private readonly api = inject(ContactApi);
   private readonly wake = inject(BackendWake);
   private readonly locale = inject(LOCALE_ID).startsWith('es') ? 'es' : 'en';
+  private readonly injector = inject(Injector);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
 
   constructor() {
-    const host = this.host;
     const destroyRef = inject(DestroyRef);
     // Editing after a successful send hides the stale success message.
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
@@ -70,7 +70,7 @@ export class ContactSection {
         },
         { rootMargin: '800px 0px' },
       );
-      observer.observe(host);
+      observer.observe(this.host);
       destroyRef.onDestroy(() => observer.disconnect());
     });
   }
@@ -114,13 +114,18 @@ export class ContactSection {
       });
   }
 
-  /** Submit is a browser event (never runs during prerender), so touching the DOM here is SSR-safe. */
+  /** Waits for the render so aria-invalid and the error text exist when focus lands (browser-only, SSR-safe). */
   private focusFirstInvalid(): void {
-    for (const name of ['name', 'email', 'message'] as const) {
-      if (this.form.controls[name].invalid) {
-        this.host.querySelector<HTMLElement>(`#contact-${name}`)?.focus();
-        return;
-      }
-    }
+    afterNextRender(
+      () => {
+        for (const name of ['name', 'email', 'message'] as const) {
+          if (this.form.controls[name].invalid) {
+            this.host.querySelector<HTMLElement>(`#contact-${name}`)?.focus();
+            return;
+          }
+        }
+      },
+      { injector: this.injector },
+    );
   }
 }
