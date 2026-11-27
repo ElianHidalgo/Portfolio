@@ -56,6 +56,13 @@
 			<artifactId>bucket4j_jdk17-core</artifactId>
 			<version>8.22.0</version>
 		</dependency>
+		<!-- OpenAPI docs + Swagger UI; off unless SPRINGDOC_ENABLED=true (local development only).
+		     3.2.0 is the line built against Spring Boot 4.1.x (3.2.1 moved to Boot 4.2). -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>3.2.0</version>
+		</dependency>
 		<dependency>
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>

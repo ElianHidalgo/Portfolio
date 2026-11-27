@@ -23,6 +23,21 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  # The API serves no static files. Without the default /** and /webjars/** handlers the
+  # Swagger UI webjar on the classpath is not reachable unless springdoc itself is enabled.
+  web:
+    resources:
+      add-mappings: false
+
+# OpenAPI docs (/v3/api-docs) and Swagger UI (/swagger-ui.html): local development only.
+# Off by default, so production answers 404 like any unknown path; docker-compose turns them on.
+springdoc:
+  # Document the API only (not the /error fallback).
+  paths-to-match: /api/**
+  api-docs:
+    enabled: ${SPRINGDOC_ENABLED:false}
+  swagger-ui:
+    enabled: ${SPRINGDOC_ENABLED:false}
 
 management:
   endpoints:

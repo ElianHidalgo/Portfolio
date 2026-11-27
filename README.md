@@ -71,6 +71,8 @@ docker compose up --build
 
 Open `http://localhost:8080`. No `.env` file is needed; defaults are used.
 
+API docs: `http://localhost:8080/swagger-ui.html` (Swagger UI). Log in with `POST /api/auth/login` ("Try it out"), paste the token under **Authorize**, then call the `/api/admin/**` operations. The docs exist only where `SPRINGDOC_ENABLED=true` (the compose stack sets it); by default, as in production, those paths answer 404.
+
 ## Develop with hot reload
 
 ```bash
@@ -102,7 +104,7 @@ Copy `.env.example` to `.env` to override any default.
 | `DB_PORT` | `5432` | Host port for PostgreSQL — change it if a local PostgreSQL already uses 5432 |
 | `APP_PORT` | `8080` | Host port for the app (nginx) |
 
-The backend reads `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `PORT` (default `8080`), plus `JWT_SECRET` (required: base64, at least 32 bytes — the app refuses to start without it), `ADMIN_USERNAME` and `ADMIN_PASSWORD` (the single admin, kept in line with these values at every startup; changing the password in Render and redeploying rotates it), `CORS_ALLOWED_ORIGINS` (exact site origins, comma-separated; default `http://localhost:4200`), `CONTACT_PER_CLIENT_PER_HOUR` (default `5`) and `CONTACT_DAILY_CAP` (default `50`).
+The backend reads `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `PORT` (default `8080`), plus `JWT_SECRET` (required: base64, at least 32 bytes — the app refuses to start without it), `ADMIN_USERNAME` and `ADMIN_PASSWORD` (the single admin, kept in line with these values at every startup; changing the password in Render and redeploying rotates it), `CORS_ALLOWED_ORIGINS` (exact site origins, comma-separated; default `http://localhost:4200`), `CONTACT_PER_CLIENT_PER_HOUR` (default `5`), `CONTACT_DAILY_CAP` (default `50`) and `SPRINGDOC_ENABLED` (default `false`; `true` serves the OpenAPI docs and Swagger UI — local development only, never in Render).
 
 ## Run tests
 

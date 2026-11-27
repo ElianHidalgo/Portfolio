@@ -29,6 +29,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:-bG9jYWwtZGV2ZWxvcG1lbnQtb25seS1qd3Qtc2VjcmV0LW5vdC1mb3ItcHJvZCEh}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-local-admin-password}
+      # OpenAPI docs + Swagger UI at /swagger-ui.html (off by default; never set in production).
+      SPRINGDOC_ENABLED: "true"
     depends_on:
       db:
         condition: service_healthy
