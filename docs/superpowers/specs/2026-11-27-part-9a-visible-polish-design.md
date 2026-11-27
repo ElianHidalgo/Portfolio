@@ -56,5 +56,5 @@ The owner is preparing to share the portfolio, so 9a goes first. The owner asked
 ## Left to the builder
 
 - Exact override percentages (measure against the real font) and how the preload is emitted (Angular index.html link with the hashed asset path, or a build step) — it must survive the hashed filename.
-- Whether the local profile enabling Swagger is a Spring profile or an env var in `docker-compose.yml`; security config must permit the docs paths only when enabled.
+- Whether the local profile enabling Swagger is a Spring profile or an env var in `docker-compose.yml` (settled above: env var `SPRINGDOC_ENABLED`).
 - Screenshot tooling and README wording.
