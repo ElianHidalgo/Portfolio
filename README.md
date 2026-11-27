@@ -112,12 +112,11 @@ Translatable texts are returned in both languages as `{"es": "...", "en": "..."}
 
 A private panel at `/es/admin/` (Spanish only, rendered in the browser, never indexed) manages the content:
 
-- **Inicio**: overview and entry point.
+- **Inicio**: overview, plus the Publicar button that rebuilds the public site through the Cloudflare deploy hook.
 - **Mensajes**: contact inbox (read/unread, delete).
 - **Perfil**: bilingual profile text and links.
 - **Skills**: add, edit, delete and reorder.
 - **Proyectos**: list (visibility, order) and edit page.
-- **Publicar**: rebuilds the public site through the Cloudflare deploy hook.
 
 ## Prerequisites
 
