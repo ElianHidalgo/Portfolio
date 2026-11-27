@@ -1,4 +1,37 @@
 /*
+ * Metric-matched fallback for the web font: until Schibsted Grotesk arrives the text is set in
+ * Arial scaled to the same width and line box, so swapping the font does not move the layout.
+ * Measured with fontkit on the latin wght-normal file (unitsPerEm 2048, ascent 2000, descent 528,
+ * lineGap 0) against arial.ttf over a representative Spanish/English sample:
+ *   size-adjust       = 1.0400 (average advance width ratio) -> 104%
+ *   ascent-override   = 2000/2048 / 1.04 = 93.9%
+ *   descent-override  =  528/2048 / 1.04 = 24.8%
+ *   line-gap-override = 0%
+ * Helvetica (macOS) and Liberation Sans (Linux) are metric-compatible with Arial.
+ */
+@font-face {
+  font-family: 'Schibsted Grotesk Fallback';
+  font-style: normal;
+  font-weight: 400 500;
+  src: local('Arial'), local('ArialMT'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 104%;
+  ascent-override: 93.9%;
+  descent-override: 24.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Schibsted Grotesk Fallback';
+  font-style: normal;
+  font-weight: 600 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold'), local('Helvetica-Bold'), local('Liberation Sans Bold');
+  size-adjust: 104%;
+  ascent-override: 93.9%;
+  descent-override: 24.8%;
+  line-gap-override: 0%;
+}
+
+/*
  * Design tokens.
  * Cool green-tinted paper, deep green ink and a single leaf-green accent (a nod to Spring,
  * the backbone of the stack). Typography does the heavy lifting; colour stays quiet.
@@ -14,7 +47,7 @@
   --color-focus: #2f7a3b;
   --color-error: #b3261e;
 
-  --font-sans: 'Schibsted Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Schibsted Grotesk Variable', 'Schibsted Grotesk Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Type scale (major third) */
   --text-s: 0.875rem;
