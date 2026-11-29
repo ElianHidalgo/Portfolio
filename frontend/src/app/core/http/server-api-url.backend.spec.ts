@@ -29,4 +29,10 @@ describe('ServerApiUrlBackend', () => {
     await firstValueFrom(new ServerApiUrlBackend(inner, 'http://api.test').handle(new HttpRequest('GET', '/assets/x.json')));
     expect(inner.urls).toEqual(['/assets/x.json']);
   });
+
+  it('does not rewrite absolute URLs of other origins, even with an /api/ path', async () => {
+    const inner = new RecordingBackend();
+    await firstValueFrom(new ServerApiUrlBackend(inner, 'http://api.test').handle(new HttpRequest('GET', 'https://example.com/api/x')));
+    expect(inner.urls).toEqual(['https://example.com/api/x']);
+  });
 });

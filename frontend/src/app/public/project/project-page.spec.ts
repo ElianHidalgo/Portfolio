@@ -60,6 +60,14 @@ describe('ProjectPage', () => {
     expect(el().querySelectorAll('article p.description').length).toBe(2);
   });
 
+  it('encodes the slug in the API call', () => {
+    fixture.componentRef.setInput('slug', 'a b');
+    TestBed.tick();
+
+    http.match('/api/projects/gamevault'); // the superseded request from beforeEach
+    http.expectOne('/api/projects/a%20b').flush(detail());
+  });
+
   it('hides image and missing links', async () => {
     await respond(detail({ repoUrl: null, demoUrl: null, imageUrl: null }));
 

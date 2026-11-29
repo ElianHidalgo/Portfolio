@@ -21,7 +21,7 @@ export class ProjectPage {
   private readonly title = inject(Title);
   private readonly seo = inject(SeoService);
 
-  protected readonly project = httpResource<ProjectDetail>(() => `/api/projects/${this.slug()}`);
+  protected readonly project = httpResource<ProjectDetail>(() => `/api/projects/${encodeURIComponent(this.slug())}`);
 
   protected readonly notFound = computed(() => {
     const error = this.project.error();
