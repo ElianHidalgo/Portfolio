@@ -9,6 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ContactService {
 
+    /** Advisory lock key that serializes the daily-cap check across concurrent submits. */
+    static final long DAILY_CAP_LOCK_KEY = 8_100_001L;
+
     private final ContactMessageRepository messages;
     private final int dailyCap;
 
@@ -17,9 +20,14 @@ public class ContactService {
         this.dailyCap = dailyCap;
     }
 
-    /** Stores the message unless the last 24 hours already reached the cap. */
+    /**
+     * Stores the message unless the last 24 hours already reached the cap. The advisory lock
+     * makes count-then-insert atomic: parallel submits wait their turn instead of all seeing
+     * the same count.
+     */
     @Transactional
     public void submit(NewContactMessage message) {
+        messages.lockDailyCap(DAILY_CAP_LOCK_KEY);
         if (messages.countLast24Hours() >= dailyCap) {
             throw new InboxFullException();
         }
