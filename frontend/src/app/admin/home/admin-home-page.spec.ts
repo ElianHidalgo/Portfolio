@@ -70,14 +70,16 @@ describe('AdminHomePage', () => {
   });
 
   it('explains 429, 503 and failures', async () => {
-    const cases: Array<[number, string]> = [
-      [429, 'Ya hay una publicación en curso. Espera un minuto.'],
-      [503, 'La publicación no está configurada (falta el deploy hook).'],
-      [502, 'No se pudo publicar. Inténtalo de nuevo.'],
+    const cases: Array<[number, object, string]> = [
+      [429, {}, 'Ya hay una publicación en curso. Espera un minuto.'],
+      [503, { detail: 'Publishing is not configured' }, 'La publicación no está configurada (falta el deploy hook).'],
+      // Any other 503 (e.g. the token freshness check during a database hiccup) is a plain failure.
+      [503, { detail: 'Sign-in check unavailable, try again' }, 'No se pudo publicar. Inténtalo de nuevo.'],
+      [502, {}, 'No se pudo publicar. Inténtalo de nuevo.'],
     ];
-    for (const [status, text] of cases) {
+    for (const [status, body, text] of cases) {
       await clickPublish();
-      http.expectOne(`${API}/publish`).flush({}, { status, statusText: String(status) });
+      http.expectOne(`${API}/publish`).flush(body, { status, statusText: String(status) });
       await render();
       expect(el().textContent).toContain(text);
     }

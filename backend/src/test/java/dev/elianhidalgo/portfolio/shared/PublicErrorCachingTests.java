@@ -32,7 +32,7 @@ class PublicErrorCachingTests {
 
     @Test
     void serverErrorOnAPublicPathIsNotCached() throws Exception {
-        when(profileService.getProfile()).thenThrow(new IllegalStateException("database unavailable"));
+        when(profileService.getProfile()).thenThrow(new IllegalStateException("simulated failure (expected by this test)"));
 
         HttpResponse<String> response = HttpClient.newHttpClient().send(
                 HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/profile")).build(),
@@ -42,6 +42,6 @@ class PublicErrorCachingTests {
         assertThat(response.headers().allValues("Cache-Control")).containsExactly("no-store");
         assertThat(response.headers().firstValue("Content-Type")).hasValueSatisfying(
                 type -> assertThat(type).startsWith("application/problem+json"));
-        assertThat(response.body()).doesNotContain("database unavailable");
+        assertThat(response.body()).doesNotContain("simulated failure");
     }
 }

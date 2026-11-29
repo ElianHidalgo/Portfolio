@@ -1,6 +1,5 @@
 package dev.elianhidalgo.portfolio.auth;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsStringIgnoringCase;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
@@ -48,18 +47,21 @@ class AdminAccessTests {
     @Autowired
     PostgreSQLContainer postgres;
 
+    private SingleConnectionDataSource ownerConnection;
     private JdbcTemplate owner;
 
     @BeforeEach
     void connectAsOwner() {
-        owner = new JdbcTemplate(new SingleConnectionDataSource(
-                postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword(), true));
+        ownerConnection = new SingleConnectionDataSource(
+                postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword(), true);
+        owner = new JdbcTemplate(ownerConnection);
     }
 
     @AfterEach
     void restoreTheAdmin() {
         initializer.sync(new AdminCredentials(TestcontainersConfiguration.ADMIN_USERNAME, TestcontainersConfiguration.ADMIN_PASSWORD));
         owner.update("update auth.admin_user set updated_at = now() - interval '1 day'");
+        ownerConnection.destroy();
     }
 
     private static String tokenFor(String subject, Instant issuedAt, Instant notBefore) {
@@ -177,9 +179,10 @@ class AdminAccessTests {
 
     @Test
     void defaultLogoutEndpointIsGone() throws Exception {
-        var result = mockMvc.perform(post("/logout")).andReturn().getResponse();
-        assertThat(result.getStatus()).isNotEqualTo(302);
-        assertThat(result.getHeader("Location")).isNull();
+        mockMvc.perform(post("/logout"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(header().doesNotExist("Location"));
     }
 
     @Test

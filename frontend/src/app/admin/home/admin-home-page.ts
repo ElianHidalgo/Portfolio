@@ -40,7 +40,10 @@ export class AdminHomePage {
       },
       error: (error: unknown) => {
         const status = error instanceof HttpErrorResponse ? error.status : 0;
-        this.publishState.set(status === 429 ? 'limited' : status === 503 ? 'unconfigured' : 'error');
+        // Only the backend's "not configured" answer is a 503 about publishing; other 503s are transient failures.
+        const notConfigured =
+          status === 503 && (error as HttpErrorResponse).error?.detail === 'Publishing is not configured';
+        this.publishState.set(status === 429 ? 'limited' : notConfigured ? 'unconfigured' : 'error');
       },
     });
   }

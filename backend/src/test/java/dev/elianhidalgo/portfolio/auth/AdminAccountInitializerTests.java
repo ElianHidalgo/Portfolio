@@ -7,6 +7,7 @@ import dev.elianhidalgo.portfolio.auth.application.AdminAccountInitializer;
 import dev.elianhidalgo.portfolio.auth.application.AdminCredentials;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -43,14 +44,23 @@ class AdminAccountInitializerTests {
     @Autowired
     ApplicationContext context;
 
+    private SingleConnectionDataSource ownerConnection;
     private JdbcTemplate owner;
 
     @BeforeEach
     void startFromTheConfiguredAdmin() {
-        owner = new JdbcTemplate(new SingleConnectionDataSource(
-                postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword(), true));
+        ownerConnection = new SingleConnectionDataSource(
+                postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword(), true);
+        owner = new JdbcTemplate(ownerConnection);
         owner.update("delete from auth.admin_user");
         initializer.sync(CONFIGURED);
+    }
+
+    @AfterEach
+    void restoreTheConfiguredAdmin() {
+        // Other tests sharing this context rely on the configured admin (token freshness reads its row).
+        initializer.sync(CONFIGURED);
+        ownerConnection.destroy();
     }
 
     private List<Map<String, Object>> accounts() {
