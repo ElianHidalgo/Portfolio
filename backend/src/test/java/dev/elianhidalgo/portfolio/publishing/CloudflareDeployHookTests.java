@@ -60,4 +60,20 @@ class CloudflareDeployHookTests {
                 .isInstanceOf(RebuildFailedException.class)
                 .message().doesNotContain("secret-hook-id");
     }
+
+    @Test
+    void unreadableSuccessBodyStillCountsAsTriggered() {
+        server.expect(requestTo(HOOK)).andRespond(withSuccess("ok", MediaType.TEXT_PLAIN));
+
+        assertThat(hook.trigger()).isEmpty();
+    }
+
+    @Test
+    void overlongBuildIdIsDropped() {
+        String id = "a".repeat(65);
+        server.expect(requestTo(HOOK))
+                .andRespond(withSuccess("{\"result\":{\"build_uuid\":\"" + id + "\"}}", MediaType.APPLICATION_JSON));
+
+        assertThat(hook.trigger()).isEmpty();
+    }
 }

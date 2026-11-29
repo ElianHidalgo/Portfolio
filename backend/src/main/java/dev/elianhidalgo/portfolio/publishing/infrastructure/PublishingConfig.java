@@ -2,8 +2,12 @@ package dev.elianhidalgo.portfolio.publishing.infrastructure;
 
 import dev.elianhidalgo.portfolio.publishing.application.PublishingNotConfiguredException;
 import dev.elianhidalgo.portfolio.publishing.application.SiteRebuildTrigger;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.time.Duration;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,6 +18,9 @@ import org.springframework.web.client.RestClient;
 @Configuration
 class PublishingConfig {
 
+    private static final Logger log = LoggerFactory.getLogger(PublishingConfig.class);
+    private static final String HOOK_HOST = "api.cloudflare.com";
+
     static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
     static final Duration READ_TIMEOUT = Duration.ofSeconds(15);
 
@@ -22,10 +29,28 @@ class PublishingConfig {
         if (hookUrl == null || hookUrl.isBlank()) {
             return new NotConfigured();
         }
+        String url = hookUrl.strip();
+        if (!isAcceptedHookUrl(url)) {
+            log.warn("CLOUDFLARE_DEPLOY_HOOK_URL is not a Cloudflare deploy hook URL: publishing disabled");
+            return new NotConfigured();
+        }
         var requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(CONNECT_TIMEOUT);
         requestFactory.setReadTimeout(READ_TIMEOUT);
-        return new CloudflareDeployHook(RestClient.builder().requestFactory(requestFactory), hookUrl.strip());
+        return new CloudflareDeployHook(RestClient.builder().requestFactory(requestFactory), url);
+    }
+
+    /** The hook is a credential: it may only ever be POSTed to https://api.cloudflare.com. */
+    static boolean isAcceptedHookUrl(String url) {
+        try {
+            URI uri = new URI(url);
+            return "https".equalsIgnoreCase(uri.getScheme())
+                    && HOOK_HOST.equalsIgnoreCase(uri.getHost())
+                    && uri.getPort() == -1
+                    && uri.getUserInfo() == null;
+        } catch (URISyntaxException invalid) {
+            return false;
+        }
     }
 
     /** Local development, or the Render variable is missing: publishing answers 503. */

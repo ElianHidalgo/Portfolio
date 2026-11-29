@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import dev.elianhidalgo.portfolio.publishing.application.RebuildFailedException;
 import dev.elianhidalgo.portfolio.publishing.application.SiteRebuildTrigger;
 import java.util.Optional;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.client.RestClient;
@@ -22,6 +24,9 @@ public class CloudflareDeployHook implements SiteRebuildTrigger {
         record Result(@JsonProperty("build_uuid") String buildUuid) {}
     }
 
+    private static final int MAX_BUILD_ID_LENGTH = 64;
+    private static final JsonMapper JSON = JsonMapper.builder().build();
+
     private final RestClient client;
     private final String hookUrl;
 
@@ -38,14 +43,28 @@ public class CloudflareDeployHook implements SiteRebuildTrigger {
     @Override
     public Optional<String> trigger() {
         try {
-            HookResponse response = client.post().uri(hookUrl).retrieve().body(HookResponse.class);
-            return Optional.ofNullable(response).map(HookResponse::result).map(HookResponse.Result::buildUuid);
+            String body = client.post().uri(hookUrl).retrieve().body(String.class);
+            return readBuildId(body);
         } catch (RestClientResponseException refused) {
             log.warn("Site rebuild failed: Cloudflare answered {}", refused.getStatusCode().value());
             throw new RebuildFailedException("Cloudflare answered " + refused.getStatusCode().value());
         } catch (RestClientException unreachable) {
             log.warn("Site rebuild failed: Cloudflare could not be reached");
             throw new RebuildFailedException("Cloudflare could not be reached");
+        }
+    }
+
+    /** The rebuild already started: an odd answer only means we cannot report a build id. */
+    private Optional<String> readBuildId(String body) {
+        try {
+            HookResponse response = JSON.readValue(body, HookResponse.class);
+            return Optional.ofNullable(response)
+                    .map(HookResponse::result)
+                    .map(HookResponse.Result::buildUuid)
+                    .filter(id -> id.length() <= MAX_BUILD_ID_LENGTH);
+        } catch (JacksonException | IllegalArgumentException unreadable) {
+            log.debug("Cloudflare answered with a body that has no readable build id");
+            return Optional.empty();
         }
     }
 }
