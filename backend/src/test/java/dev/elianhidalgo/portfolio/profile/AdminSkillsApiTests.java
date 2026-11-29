@@ -2,6 +2,8 @@ package dev.elianhidalgo.portfolio.profile;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -12,6 +14,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import dev.elianhidalgo.portfolio.TestTokens;
 import dev.elianhidalgo.portfolio.TestcontainersConfiguration;
+import dev.elianhidalgo.portfolio.profile.domain.SkillRepository;
+import org.hibernate.exception.ConstraintViolationException;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -22,7 +27,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
@@ -45,6 +52,9 @@ class AdminSkillsApiTests {
 
     @Autowired
     JdbcTemplate appRole;
+
+    @MockitoSpyBean
+    SkillRepository skillRepository;
 
     private SingleConnectionDataSource ownerConnection;
     private JdbcTemplate owner;
@@ -85,7 +95,7 @@ class AdminSkillsApiTests {
         assertThatThrownBy(() -> appRole.update(
                         "insert into profile.skill (name, category, display_order) values (upper(?), 'BACKEND', 999)",
                         "Java"))
-                .isInstanceOf(DataIntegrityViolationException.class);
+                .isInstanceOf(DuplicateKeyException.class);
     }
 
     @Test
@@ -159,6 +169,24 @@ class AdminSkillsApiTests {
 
         send(put("/api/admin/skills/" + idOf("Java")), "{\"name\":\"Java\",\"category\":\"TOOLS\"}")
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void nameUniquenessIndexesHaveTheNamesTheEditorChecks() {
+        assertThat(owner.queryForList(
+                "select indexname from pg_indexes where schemaname = 'profile' and tablename = 'skill'", String.class))
+                .contains("skill_name_key", "skill_name_lower_key");
+    }
+
+    @Test
+    void otherIntegrityViolationIsNotADuplicate() {
+        doThrow(new DataIntegrityViolationException("boom",
+                new ConstraintViolationException("boom", new SQLException("boom"), "skill_category_check")))
+                .when(skillRepository).saveAndFlush(any());
+
+        // MockMvc rethrows what no handler maps; a 409 would have been answered instead.
+        assertThatThrownBy(() -> send(post("/api/admin/skills"), "{\"name\":\"Kotlin\",\"category\":\"BACKEND\"}"))
+                .hasCauseInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test

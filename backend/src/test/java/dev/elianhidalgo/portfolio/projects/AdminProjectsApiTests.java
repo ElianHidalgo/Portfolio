@@ -1,6 +1,9 @@
 package dev.elianhidalgo.portfolio.projects;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -13,7 +16,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import dev.elianhidalgo.portfolio.TestTokens;
 import dev.elianhidalgo.portfolio.TestcontainersConfiguration;
+import dev.elianhidalgo.portfolio.projects.domain.ProjectRepository;
+import java.sql.SQLException;
 import java.util.ArrayList;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -45,6 +53,9 @@ class AdminProjectsApiTests {
 
     @Autowired
     PostgreSQLContainer postgres;
+
+    @MockitoSpyBean
+    ProjectRepository projectRepository;
 
     private SingleConnectionDataSource ownerConnection;
     private JdbcTemplate owner;
@@ -176,6 +187,24 @@ class AdminProjectsApiTests {
                 .andExpect(status().isConflict())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail").value("A project with that slug already exists"));
+    }
+
+    @Test
+    void slugUniquenessConstraintHasTheNameTheEditorChecks() {
+        assertThat(owner.queryForList(
+                "select conname from pg_constraint where conrelid = 'projects.project'::regclass and contype = 'u'",
+                String.class)).containsExactly("project_slug_key");
+    }
+
+    @Test
+    void otherIntegrityViolationIsNotADuplicateSlug() {
+        doThrow(new DataIntegrityViolationException("boom",
+                new ConstraintViolationException("boom", new SQLException("boom"), "project_title_check")))
+                .when(projectRepository).saveAndFlush(any());
+
+        // MockMvc rethrows what no handler maps; a 409 would have been answered instead.
+        assertThatThrownBy(() -> send(post("/api/admin/projects"), body("slug", "\"another-thing\"")))
+                .hasCauseInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test

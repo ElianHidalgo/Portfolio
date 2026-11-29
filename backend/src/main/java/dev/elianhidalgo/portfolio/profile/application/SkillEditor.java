@@ -3,6 +3,7 @@ package dev.elianhidalgo.portfolio.profile.application;
 import dev.elianhidalgo.portfolio.profile.domain.Skill;
 import dev.elianhidalgo.portfolio.profile.domain.SkillCategory;
 import dev.elianhidalgo.portfolio.profile.domain.SkillRepository;
+import dev.elianhidalgo.portfolio.shared.UniqueConstraints;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -69,6 +70,9 @@ public class SkillEditor {
         try {
             return skills.saveAndFlush(skill);
         } catch (DataIntegrityViolationException e) {
+            if (!UniqueConstraints.isViolationOf(e, "skill_name_key", "skill_name_lower_key")) {
+                throw e;
+            }
             throw new DuplicateSkillNameException();
         }
     }

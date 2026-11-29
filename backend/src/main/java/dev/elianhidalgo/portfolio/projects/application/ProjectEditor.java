@@ -3,6 +3,7 @@ package dev.elianhidalgo.portfolio.projects.application;
 import dev.elianhidalgo.portfolio.projects.domain.Project;
 import dev.elianhidalgo.portfolio.projects.domain.ProjectChanges;
 import dev.elianhidalgo.portfolio.projects.domain.ProjectRepository;
+import dev.elianhidalgo.portfolio.shared.UniqueConstraints;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
@@ -43,6 +44,9 @@ public class ProjectEditor {
             return projects.saveAndFlush(new Project(slug, changes, next, Instant.now()));
         } catch (DataIntegrityViolationException e) {
             // Two tabs may race past the existence check; the unique constraint then decides.
+            if (!UniqueConstraints.isViolationOf(e, "project_slug_key")) {
+                throw e;
+            }
             throw new DuplicateSlugException();
         }
     }
