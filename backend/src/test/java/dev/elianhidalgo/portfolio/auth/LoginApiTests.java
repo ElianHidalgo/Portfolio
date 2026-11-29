@@ -106,6 +106,18 @@ class LoginApiTests {
     }
 
     @Test
+    void successfulLoginsDoNotUseUpAttempts() throws Exception {
+        for (int i = 0; i < 6; i++) {
+            login("203.0.113.60", "admin", RIGHT).andExpect(status().isOk());
+        }
+        // The limit in this class is 3 attempts: all of them are still there for wrong guesses.
+        for (int i = 0; i < 3; i++) {
+            login("203.0.113.60", "admin", "wrong-" + i).andExpect(status().isUnauthorized());
+        }
+        login("203.0.113.60", "admin", "wrong-last").andExpect(status().isTooManyRequests());
+    }
+
+    @Test
     void neverLogsThePassword(CapturedOutput output) throws Exception {
         login("203.0.113.56", "admin", "wrong-secret-value");
         login("203.0.113.56", "admin", RIGHT);

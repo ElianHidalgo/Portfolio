@@ -38,7 +38,8 @@ class LoginController {
 
     @PostMapping("/api/auth/login")
     ResponseEntity<?> login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
-        OptionalLong retryAfterSeconds = attemptLimiter.tryConsume(ClientAddress.of(httpRequest));
+        String clientKey = ClientAddress.of(httpRequest);
+        OptionalLong retryAfterSeconds = attemptLimiter.tryConsume(clientKey);
         if (retryAfterSeconds.isPresent()) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                     .header(HttpHeaders.RETRY_AFTER, String.valueOf(retryAfterSeconds.getAsLong()))
@@ -46,6 +47,7 @@ class LoginController {
                             "Too many login attempts, try again later"));
         }
         IssuedToken token = loginService.login(request.username(), request.password());
+        attemptLimiter.refund(clientKey); // only failed guesses count against the limit
         return ResponseEntity.ok(token);
     }
 

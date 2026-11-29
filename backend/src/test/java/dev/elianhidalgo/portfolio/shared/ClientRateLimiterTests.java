@@ -21,6 +21,40 @@ class ClientRateLimiterTests {
     }
 
     @Test
+    void refundReturnsOneAttempt() {
+        var limiter = new ClientRateLimiter(2, Duration.ofHours(1));
+        limiter.tryConsume("a");
+        limiter.tryConsume("a");
+
+        limiter.refund("a");
+
+        assertThat(limiter.tryConsume("a")).isEmpty();
+        assertThat(limiter.tryConsume("a")).isPresent();
+    }
+
+    @Test
+    void refundNeverExceedsCapacity() {
+        var limiter = new ClientRateLimiter(2, Duration.ofHours(1));
+        limiter.tryConsume("a");
+        limiter.refund("a");
+        limiter.refund("a");
+        limiter.refund("a");
+
+        assertThat(limiter.tryConsume("a")).isEmpty();
+        assertThat(limiter.tryConsume("a")).isEmpty();
+        assertThat(limiter.tryConsume("a")).isPresent();
+    }
+
+    @Test
+    void refundOfUnknownKeyIsANoOp() {
+        var limiter = new ClientRateLimiter(1, Duration.ofHours(1));
+        limiter.refund("ghost");
+
+        assertThat(limiter.tryConsume("ghost")).isEmpty();
+        assertThat(limiter.tryConsume("ghost")).isPresent();
+    }
+
+    @Test
     void clientsHaveSeparateBuckets() {
         var limiter = new ClientRateLimiter(1, Duration.ofHours(1));
         limiter.tryConsume("a");

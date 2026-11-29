@@ -60,6 +60,14 @@ public final class ClientRateLimiter {
         return OptionalLong.of(Math.max(1, TimeUnit.NANOSECONDS.toSeconds(probe.getNanosToWaitForRefill()) + 1));
     }
 
+    /** Gives one attempt back (never above capacity); a client that is not tracked is left alone. */
+    public void refund(String clientKey) {
+        Client client = clients.get(clientKey);
+        if (client != null) {
+            client.bucket().addTokens(1);
+        }
+    }
+
     private Bucket newBucket() {
         return Bucket.builder()
                 .addLimit(Bandwidth.builder().capacity(capacity).refillGreedy(capacity, period).build())
