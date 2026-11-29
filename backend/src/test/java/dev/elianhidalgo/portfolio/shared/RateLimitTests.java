@@ -63,6 +63,15 @@ class RateLimitTests {
     }
 
     @Test
+    void ipv6RotationInsideA64IsStillLimited() throws Exception {
+        // The limit is 5/min in this class's config, so the 6th request is the first rejected.
+        for (int n = 1; n <= 5; n++) {
+            mockMvc.perform(from("2001:db8:9:9::" + n, "/api/profile")).andExpect(status().isOk());
+        }
+        mockMvc.perform(from("2001:db8:9:9::6", "/api/profile")).andExpect(status().isTooManyRequests());
+    }
+
+    @Test
     void healthIsNotLimited() throws Exception {
         for (int i = 0; i < 10; i++) {
             mockMvc.perform(from("203.0.113.5", "/api/health")).andExpect(status().isOk());
