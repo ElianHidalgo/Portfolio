@@ -23,22 +23,24 @@
               <li>{{ tech }}</li>
             }
           </ul>
-          @if (project.repoUrl || project.demoUrl) {
-            <p class="project__links">
-              @if (project.repoUrl) {
-                <a [href]="project.repoUrl" target="_blank" rel="noopener">
-                  <app-icon name="github" />
-                  <span i18n="@@projectCode">Code</span>
-                </a>
-              }
-              @if (project.demoUrl) {
-                <a [href]="project.demoUrl" target="_blank" rel="noopener">
-                  <app-icon name="external" />
-                  <span i18n="@@projectDemo">Live demo</span>
-                </a>
-              }
-            </p>
-          }
+          <p class="project__links">
+            <a class="project__more" [href]="'projects/' + project.slug + '/'">
+              <span i18n="@@projectView">View project</span>
+              <span class="project__arrow" aria-hidden="true">→</span>
+            </a>
+            @if (project.repoUrl) {
+              <a [href]="project.repoUrl" target="_blank" rel="noopener">
+                <app-icon name="github" />
+                <span i18n="@@projectCode">Code</span>
+              </a>
+            }
+            @if (project.demoUrl) {
+              <a [href]="project.demoUrl" target="_blank" rel="noopener">
+                <app-icon name="external" />
+                <span i18n="@@projectDemo">Live demo</span>
+              </a>
+            }
+          </p>
         </article>
       }
     </div>

@@ -2,11 +2,16 @@
 @let cvUrl = p.cvUrl | localized;
 <section id="hero" class="hero" [class.hero--with-avatar]="!!p.avatarUrl">
   <div class="hero__text">
+    <p class="hero__status">
+      <span class="hero__status-dot" aria-hidden="true"></span>
+      <span i18n="@@heroAvailable">Open to internships</span>
+      @if (p.location) {
+        <span aria-hidden="true">·</span>
+        <span>{{ p.location }}</span>
+      }
+    </p>
     <h1 class="hero__name" translate="no">{{ p.fullName }}</h1>
     <p class="hero__headline">{{ p.headline | localized }}</p>
-    @if (p.location) {
-      <p class="hero__location">{{ p.location }}</p>
-    }
 
     @if (cvUrl || p.email || p.githubUrl || p.linkedinUrl) {
       <ul class="hero__actions">

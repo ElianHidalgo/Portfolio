@@ -1,18 +1,52 @@
-/* One editorial row per project, separated by hairlines — no cards. */
+/* One editorial row per project, separated by hairlines — no cards. On hover or focus a row
+   answers with an accent bar, a faint tint and a small nudge. */
+.projects {
+  display: grid;
+  gap: var(--space-s);
+}
+
 .project {
   display: grid;
   gap: var(--space-xs);
-  padding-block: var(--space-l);
-  border-bottom: 1px solid var(--color-line);
+  margin-inline: calc(-1 * var(--space-m));
+  padding: var(--space-m);
+  border-left: 2px solid transparent;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    transform 200ms ease;
 
-  &:first-child {
-    padding-top: 0;
+  &:hover,
+  &:focus-within {
+    border-left-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 6%, transparent);
+    transform: translateX(4px);
   }
 
-  &:last-child {
-    padding-bottom: 0;
-    border-bottom: 0;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover,
+    &:focus-within {
+      transform: none;
+    }
   }
+}
+
+.project__more {
+  color: var(--color-accent);
+  text-decoration: none;
+
+  &:hover .project__arrow,
+  &:focus-visible .project__arrow {
+    transform: translateX(4px);
+  }
+}
+
+.project__arrow {
+  display: inline-block;
+  transition: transform 200ms ease;
 }
 
 .project__image {

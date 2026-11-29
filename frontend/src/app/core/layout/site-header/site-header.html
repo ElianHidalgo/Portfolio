@@ -1,10 +1,10 @@
 <header class="site-header">
   <nav class="site-header__inner" aria-label="Main" i18n-aria-label="@@mainNavLabel">
     <ul class="site-nav">
-      <li><a href="./#about" i18n="@@navAbout">About</a></li>
-      <li><a href="./#projects" i18n="@@navProjects">Projects</a></li>
-      <li><a href="./#skills" i18n="@@navSkills">Skills</a></li>
-      <li><a href="./#contact" i18n="@@navContact">Contact</a></li>
+      <li><a href="./#about" [attr.aria-current]="active() === 'about' ? 'location' : null" i18n="@@navAbout">About</a></li>
+      <li><a href="./#projects" [attr.aria-current]="active() === 'projects' ? 'location' : null" i18n="@@navProjects">Projects</a></li>
+      <li><a href="./#skills" [attr.aria-current]="active() === 'skills' ? 'location' : null" i18n="@@navSkills">Skills</a></li>
+      <li><a href="./#contact" [attr.aria-current]="active() === 'contact' ? 'location' : null" i18n="@@navContact">Contact</a></li>
     </ul>
     @if (isSpanish) {
       <a class="lang-switch" [href]="otherLanguageHref()" hreflang="en" lang="en">English</a>

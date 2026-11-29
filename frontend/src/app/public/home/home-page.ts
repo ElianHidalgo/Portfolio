@@ -1,9 +1,10 @@
 import { httpResource } from '@angular/common/http';
-import { Component, LOCALE_ID, effect, inject } from '@angular/core';
+import { Component, DestroyRef, ElementRef, LOCALE_ID, afterRenderEffect, effect, inject } from '@angular/core';
 import { Profile } from '../../core/models/profile';
 import { SeoService } from '../../core/seo/seo.service';
 import { pickLocalized } from '../../shared/localized.pipe';
 import { scrollToFragmentWhenReady } from '../../shared/fragment-scroll';
+import { revealSectionsOnScroll } from '../../shared/reveal-on-scroll';
 import { AboutSection } from './about-section/about-section';
 import { ContactSection } from './contact-section/contact-section';
 import { HeroSection } from './hero-section/hero-section';
@@ -35,5 +36,15 @@ export class HomePage {
     });
     // 'projects' and 'skills' are handled by ProjectsSection: they shift when the projects render.
     scrollToFragmentWhenReady(() => this.profile.hasValue(), ['about']);
+
+    // Browser only (render hooks never run during prerender): once the sections exist.
+    const host = inject(ElementRef<HTMLElement>);
+    let stop: (() => void) | undefined;
+    afterRenderEffect(() => {
+      if (this.profile.hasValue() && !stop) {
+        stop = revealSectionsOnScroll(host.nativeElement);
+      }
+    });
+    inject(DestroyRef).onDestroy(() => stop?.());
   }
 }

@@ -244,6 +244,49 @@ a {
   letter-spacing: -0.01em;
 }
 
+/* Home page: sections numbered 01, 02… like a magazine; on wide screens the title stays
+   in view while its section scrolls. */
+.page--home {
+  counter-reset: section;
+
+  .section__title::before {
+    counter-increment: section;
+    content: counter(section, decimal-leading-zero);
+    margin-right: 0.6em;
+    font-size: 0.8em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-accent);
+  }
+
+  @media (min-width: 48rem) {
+    .section__title {
+      position: sticky;
+      top: calc(3.5rem + var(--space-l));
+      align-self: start;
+    }
+  }
+}
+
+/* Scroll reveal (see RevealOnScroll): only sections that start below the fold are hidden,
+   and only once JavaScript has marked them, so prerendered and no-JS pages show everything. */
+.reveal {
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition:
+    opacity 600ms ease,
+    transform 600ms cubic-bezier(0.2, 0.7, 0.1, 1);
+
+  &.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 32%, transparent);
+  color: var(--color-ink);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

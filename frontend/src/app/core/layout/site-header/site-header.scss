@@ -39,6 +39,28 @@
   }
 }
 
+/* An accent underline that grows on hover and stays under the section in view. */
+.site-nav a {
+  padding-block: 0.25em;
+  background: linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / 0 2px no-repeat;
+  transition:
+    background-size 250ms ease,
+    color 250ms ease;
+
+  &:hover,
+  &[aria-current] {
+    background-size: 100% 2px;
+  }
+
+  &[aria-current] {
+    color: var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 .lang-switch {
   color: var(--color-ink);
 }

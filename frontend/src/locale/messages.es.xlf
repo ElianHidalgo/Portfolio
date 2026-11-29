@@ -278,6 +278,14 @@
           <context context-type="linenumber">48,49</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="heroAvailable" datatype="html">
+        <source>Open to internships</source>
+        <target>Disponible para pasantías</target>
+      </trans-unit>
+      <trans-unit id="projectView" datatype="html">
+        <source>View project</source>
+        <target>Ver proyecto</target>
+      </trans-unit>
       <trans-unit id="projectCode" datatype="html">
         <source>Code</source>
         <target>Código</target>
