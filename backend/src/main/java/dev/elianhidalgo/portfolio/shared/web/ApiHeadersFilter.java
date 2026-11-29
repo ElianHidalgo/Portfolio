@@ -50,7 +50,7 @@ public class ApiHeadersFilter extends OncePerRequestFilter {
                 && (path.equals("/api/profile") || path.equals("/api/projects") || path.startsWith("/api/projects/"));
     }
 
-    /** Forces {@code Cache-Control: no-store} once the status is an error, whoever sets it. */
+    /** Forces {@code Cache-Control: no-store} and refuses {@code Expires} once the status is an error, whoever sets them. */
     private static final class ErrorsAreNotCached extends HttpServletResponseWrapper {
 
         ErrorsAreNotCached(HttpServletResponse response) {
@@ -77,15 +77,31 @@ public class ApiHeadersFilter extends OncePerRequestFilter {
 
         @Override
         public void setHeader(String name, String value) {
-            super.setHeader(name, guard(name, value));
+            if (!isErrorExpires(name)) {
+                super.setHeader(name, guard(name, value));
+            }
         }
 
         @Override
         public void addHeader(String name, String value) {
             if (isErrorCacheControl(name)) {
                 super.setHeader(name, NO_STORE);
-            } else {
+            } else if (!isErrorExpires(name)) {
                 super.addHeader(name, value);
+            }
+        }
+
+        @Override
+        public void setDateHeader(String name, long date) {
+            if (!isErrorExpires(name)) {
+                super.setDateHeader(name, date);
+            }
+        }
+
+        @Override
+        public void addDateHeader(String name, long date) {
+            if (!isErrorExpires(name)) {
+                super.addDateHeader(name, date);
             }
         }
 
@@ -101,6 +117,11 @@ public class ApiHeadersFilter extends OncePerRequestFilter {
 
         private boolean isErrorCacheControl(String name) {
             return CACHE_CONTROL.equalsIgnoreCase(name) && getStatus() >= 400;
+        }
+
+        /** An {@code Expires} date would let a cache keep an error that {@code no-store} forbids. */
+        private boolean isErrorExpires(String name) {
+            return "Expires".equalsIgnoreCase(name) && getStatus() >= 400;
         }
     }
 }

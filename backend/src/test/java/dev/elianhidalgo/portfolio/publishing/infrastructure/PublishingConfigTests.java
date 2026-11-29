@@ -2,6 +2,7 @@ package dev.elianhidalgo.portfolio.publishing.infrastructure;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -40,6 +41,14 @@ class PublishingConfigTests {
         var trigger = new PublishingConfig().siteRebuildTrigger("  https://api.cloudflare.com/x  ");
 
         assertThat(trigger.isConfigured()).isTrue();
+    }
+
+    @Test
+    void hookClientUsesTheConfiguredTimeouts() {
+        var factory = PublishingConfig.hookRequestFactory();
+
+        assertThat(factory).extracting("connectTimeout").isEqualTo((int) Duration.ofSeconds(5).toMillis());
+        assertThat(factory).extracting("readTimeout").isEqualTo((int) Duration.ofSeconds(15).toMillis());
     }
 
     @Test

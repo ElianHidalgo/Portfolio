@@ -84,6 +84,22 @@ class ErrorAndHeadersTests {
     }
 
     @Test
+    void expiresHeaderCannotReEnableCachingOnErrors() throws Exception {
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        new ApiHeadersFilter().doFilter(new MockHttpServletRequest("GET", "/api/profile"), response, (req, res) -> {
+            HttpServletResponse http = (HttpServletResponse) res;
+            http.setStatus(500);
+            http.setDateHeader("Expires", System.currentTimeMillis() + 3_600_000);
+            http.addDateHeader("Expires", System.currentTimeMillis() + 7_200_000);
+            http.setHeader("Expires", "Wed, 21 Oct 2037 07:28:00 GMT");
+        });
+
+        assertThat(response.containsHeader("Expires")).isFalse();
+        assertThat(response.getHeaders("Cache-Control")).containsExactly("no-store");
+    }
+
+    @Test
     void otherApiResponsesAreNeverCached() throws Exception {
         mockMvc.perform(get("/api/unknown"))
                 .andExpect(header().string("Cache-Control", "no-store"))

@@ -29,7 +29,12 @@ class ProblemAuthenticationHandlers implements AuthenticationEntryPoint, AccessD
         write(response, HttpStatus.FORBIDDEN, "Access denied", request);
     }
 
-    static void write(HttpServletResponse response, HttpStatus status, String detail, HttpServletRequest request)
+    /** 503 for when the sign-in check itself cannot run; the same shape, so the panel keeps its session. */
+    static void writeUnavailable(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        write(response, HttpStatus.SERVICE_UNAVAILABLE, "Sign-in check unavailable, try again", request);
+    }
+
+    private static void write(HttpServletResponse response, HttpStatus status, String detail, HttpServletRequest request)
             throws IOException {
         response.setStatus(status.value());
         response.setHeader("Cache-Control", "no-store");

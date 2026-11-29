@@ -5,6 +5,7 @@ import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.Arrays;
+import java.util.regex.Pattern;
 
 /**
  * Identifies the client behind a request, as a rate-limit key.
@@ -18,6 +19,8 @@ import java.util.Arrays;
  */
 public final class ClientAddress {
 
+    private static final Pattern ADDRESS_LITERAL = Pattern.compile("^[0-9A-Fa-f:.]+$");
+
     private ClientAddress() {}
 
     public static String of(HttpServletRequest request) {
@@ -28,7 +31,7 @@ public final class ClientAddress {
 
     static String keyFor(String address) {
         // Only address literals are parsed, so InetAddress.getByName never performs a DNS lookup.
-        if (address == null || !address.contains(":") || !address.matches("^[0-9A-Fa-f:.]+$")) {
+        if (address == null || !address.contains(":") || !ADDRESS_LITERAL.matcher(address).matches()) {
             return address;
         }
         try {

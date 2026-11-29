@@ -4,13 +4,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import dev.elianhidalgo.portfolio.publishing.application.RebuildFailedException;
 import dev.elianhidalgo.portfolio.publishing.application.SiteRebuildTrigger;
 import java.util.Optional;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.json.JsonMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Rebuilds the site through a Cloudflare Workers Builds Deploy Hook: a POST to a secret URL.

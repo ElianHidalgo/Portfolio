@@ -7,7 +7,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import org.springframework.dao.DataAccessException;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
@@ -43,8 +42,7 @@ class AdminTokenFreshnessFilter extends OncePerRequestFilter {
         } catch (DataAccessException | TransactionException e) {
             // Connection failures can surface while opening the read-only transaction.
             logger.warn("Admin token check unavailable: " + e.getClass().getSimpleName());
-            ProblemAuthenticationHandlers.write(response, HttpStatus.SERVICE_UNAVAILABLE,
-                    "Sign-in check unavailable, try again", request);
+            ProblemAuthenticationHandlers.writeUnavailable(request, response);
             return;
         }
         if (!current) {

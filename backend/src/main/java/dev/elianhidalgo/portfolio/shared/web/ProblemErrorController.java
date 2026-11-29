@@ -24,6 +24,8 @@ public class ProblemErrorController implements ErrorController {
         HttpStatus status = code instanceof Integer value && HttpStatus.resolve(value) != null
                 ? HttpStatus.valueOf(value)
                 : HttpStatus.NOT_FOUND;
-        return ResponseEntity.status(status).cacheControl(CacheControl.noStore()).body(ProblemDetail.forStatus(status));
+        return ResponseEntity.status(status)
+                .cacheControl(CacheControl.noStore())
+                .body(ProblemDetail.forStatus(status));
     }
 }

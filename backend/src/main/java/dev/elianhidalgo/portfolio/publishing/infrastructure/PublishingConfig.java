@@ -34,10 +34,14 @@ class PublishingConfig {
             log.warn("CLOUDFLARE_DEPLOY_HOOK_URL is not a Cloudflare deploy hook URL: publishing disabled");
             return new NotConfigured();
         }
+        return new CloudflareDeployHook(RestClient.builder().requestFactory(hookRequestFactory()), url);
+    }
+
+    static SimpleClientHttpRequestFactory hookRequestFactory() {
         var requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(CONNECT_TIMEOUT);
         requestFactory.setReadTimeout(READ_TIMEOUT);
-        return new CloudflareDeployHook(RestClient.builder().requestFactory(requestFactory), url);
+        return requestFactory;
     }
 
     /** The hook is a credential: it may only ever be POSTed to https://api.cloudflare.com. */
