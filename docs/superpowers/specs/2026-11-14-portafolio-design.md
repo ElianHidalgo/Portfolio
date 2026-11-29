@@ -1,7 +1,7 @@
 # Portafolio web — Diseño
 
 Fecha: 2026-11-14
-Estado: **aprobado** el 2026-11-15 (revisión 4, 2026-11-15: backend en Render en lugar de Cloud Run por un prepago de 50 USD; frontend en Cloudflare Workers con archivos estáticos en lugar de Pages; esquema por módulo y rol de BD de solo datos; revisión 5, 2026-11-15: módulo `contact` con límites anti-spam, CORS al origen exacto del sitio y ping de despertar al acercarse al formulario; revisión 6, 2026-11-15: autenticación — el entorno manda sobre la contraseña del admin, JWT HS256 con emisor, límite de intentos de login, cabecera `Authorization` en CORS y páginas propias del panel; revisión 7, 2026-11-18: la parte 8 se divide en 8a bandeja + "Publicar", 8b editor de perfil y skills, 8c editor de proyectos; revisión 8, 2026-11-18: 8b hecha — editor solo de texto y enlaces, sin subida de archivos por decisión del dueño; revisión 9, 2026-11-18: diseño de la 8c — el slug se fija al crear, sin imágenes, nunca cero proyectos publicados; revisión 10, 2026-11-18: 8c hecha — la parte 8 está completa; revisión 11, 2026-11-27: la parte 9 se divide en 9a pulido visible y 9b; revisión 12, 2026-11-29: 9b se divide en 9b-1 seguridad (hecha) y 9b-2 calidad de código)
+Estado: **aprobado** el 2026-11-15 (revisión 4, 2026-11-15: backend en Render en lugar de Cloud Run por un prepago de 50 USD; frontend en Cloudflare Workers con archivos estáticos en lugar de Pages; esquema por módulo y rol de BD de solo datos; revisión 5, 2026-11-15: módulo `contact` con límites anti-spam, CORS al origen exacto del sitio y ping de despertar al acercarse al formulario; revisión 6, 2026-11-15: autenticación — el entorno manda sobre la contraseña del admin, JWT HS256 con emisor, límite de intentos de login, cabecera `Authorization` en CORS y páginas propias del panel; revisión 7, 2026-11-18: la parte 8 se divide en 8a bandeja + "Publicar", 8b editor de perfil y skills, 8c editor de proyectos; revisión 8, 2026-11-18: 8b hecha — editor solo de texto y enlaces, sin subida de archivos por decisión del dueño; revisión 9, 2026-11-18: diseño de la 8c — el slug se fija al crear, sin imágenes, nunca cero proyectos publicados; revisión 10, 2026-11-18: 8c hecha — la parte 8 está completa; revisión 11, 2026-11-27: la parte 9 se divide en 9a pulido visible y 9b; revisión 12, 2026-11-29: 9b se divide en 9b-1 seguridad (hecha) y 9b-2 calidad de código; revisión 13, 2026-11-29: 9b-2 hecha)
 
 ## 1. Intención y porqué
 
@@ -129,9 +129,11 @@ Paquete raíz `dev.<usuario>.portfolio` (usuario de GitHub pendiente; se define 
 | `auth` | Login del admin, emisión y validación de JWT, configuración de Spring Security | `POST /api/auth/login` | `GET /api/admin/session` |
 | `shared` | Manejo global de errores (`ProblemDetail`), CORS, config común | `GET /api/health` (ping de "despertar") | — |
 
-Cada módulo es dueño de su **esquema** de base de datos (`profile`, `projects`, `contact`); la app se conecta con un rol de solo datos (`portfolio_app`) y Flyway migra con el rol dueño.
+Cada módulo es dueño de su **esquema** de base de datos (`profile`, `projects`, `contact`, `auth`, `publishing`); la app se conecta con un rol de solo datos (`portfolio_app`) y Flyway migra con el rol dueño.
 
 Capas dentro de cada módulo: `web` (controllers + DTOs), `application` (servicios), `domain`/`persistence` (entidades JPA + repositorios). Los controllers nunca exponen entidades JPA, solo DTOs (records).
+
+**Límites actuales de la API** (por cliente, identificado por `CF-Connecting-IP`; sin esa cabecera se usa la dirección del socket): 60 peticiones por minuto; 5 mensajes de contacto por hora y 50 guardados por 24 h en total; 5 intentos fallidos de login por 15 min; cuerpos de 16 KiB como máximo (64 KiB bajo `/api/admin/`).
 
 La API pública devuelve **ambos idiomas** en cada respuesta (p. ej. `{"summary": {"es": "...", "en": "..."}}`); el frontend elige según la versión que se está generando.
 
@@ -189,10 +191,10 @@ La API pública devuelve **ambos idiomas** en cada respuesta (p. ej. `{"summary"
 
 **Producción (gratis)**
 - **Base de datos**: Neon, un proyecto en una región cercana a la de Render; conexión con SSL. Flyway aplica las migraciones al arrancar el backend.
-- **Backend**: Render, servicio web gratuito con el `Dockerfile` multi-stage, desplegado automáticamente desde `main`; JVM ajustada a 512 MB y 0,1 CPU. Variables: credenciales DB, `JWT_SECRET`, `ADMIN_*`, `CORS_ALLOWED_ORIGINS`, `CF_DEPLOY_HOOK_URL`.
+- **Backend**: Render, servicio web gratuito con el `Dockerfile` multi-stage, desplegado automáticamente desde `main`; JVM ajustada a 512 MB y 0,1 CPU. Variables: credenciales DB, `JWT_SECRET`, `ADMIN_*`, `CORS_ALLOWED_ORIGINS`, `CLOUDFLARE_DEPLOY_HOOK_URL`.
 - **Frontend**: Cloudflare Workers (solo archivos estáticos, `frontend/wrangler.jsonc`) conectado al repo de GitHub (Workers Builds): build en cada push a `main` y cuando el backend llama al **deploy hook** (botón "Publicar").
 - **GitHub Actions**: en cada push/PR ejecuta los tests del backend; en push a `main`, Render despliega el backend automáticamente.
-- **Protección de coste**: alerta de presupuesto en Google Cloud a un monto mínimo para detectar cualquier cargo.
+- **Protección de coste**: solo planes gratuitos sin tarjeta (Render, Neon, Cloudflare Workers); no hay ninguna cuenta con método de pago que vigilar.
 
 ## 6. Construcción por partes
 
@@ -212,7 +214,7 @@ Cada parte deja algo funcionando y entendible:
 9. **Pulido**, en dos entregas:
    - **9a** (hecha): pulido visible — tipografía con precarga, mejoras del formulario de contacto y del panel (foco en el primer campo inválido, áreas táctiles de 44 px), Swagger/OpenAPI solo en local (`SPRINGDOC_ENABLED`, apagado por defecto y nunca en producción), documentación generada del test de Modulith y README para reclutadores (captura, diagrama de módulos, tabla de API).
    - **9b-1** (hecha, diseño en `2026-11-29-part-9b1-security-hardening-design.md`): endurecimiento de seguridad — los tokens emitidos antes del último cambio del admin dejan de valer (fallo de BD al comprobarlo → `503`, nunca `401`); un login correcto no gasta intento; límite por bloque IPv6 /64; tope diario de contacto con bloqueo de BD; nombres de skills únicos sin distinguir mayúsculas en la BD (V12); los errores nunca se cachean; la URL del deploy hook solo se acepta si es `https://api.cloudflare.com`; el rol `portfolio_app` pierde derechos que no usa (V13); sin `/logout` por defecto.
-   - **9b-2**: código impecable — mapeo preciso de errores, duplicaciones, tests y documentación pendientes (pendiente).
+   - **9b-2** (hecha, diseño en `2026-11-29-part-9b2-code-quality-design.md`): código impecable — mapeo preciso de errores (violaciones de unicidad, `type` propio cuando publicar no está configurado, `503` si el bloqueo del tope diario tarda más de 5 s), OpenAPI solo cuando está activado, marcas de tiempo de contacto con el reloj de la BD, precarga de la tipografía en todas las páginas, nginx con una sola definición de proxy, tests que faltaban y documentación al día.
 
 ## 7. Decisiones
 
@@ -233,7 +235,7 @@ Cada parte deja algo funcionando y entendible:
 - Panel admin solo en español.
 - Botón "Publicar" en vez de reconstruir con cada guardado.
 - Cloudflare Workers Builds con integración Git + deploy hook; GitHub Actions para tests y despliegue del backend.
-- Alerta de presupuesto en Google Cloud.
+- Sin alerta de presupuesto: Google Cloud se descartó y los servicios elegidos no admiten cargos sin tarjeta.
 - nginx solo para la demo local con `docker compose`.
 
 ## 8. A criterio del implementador

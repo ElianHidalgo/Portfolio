@@ -29,6 +29,10 @@ updates:
     directories: [/backend, /frontend]
     schedule:
       interval: weekly
+    # The Node base image follows the engines range in package.json; a major bump is deliberate.
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker-compose
     directory: /

@@ -116,11 +116,11 @@ A private panel at `/es/admin/` (Spanish only, rendered in the browser, never in
 - **Mensajes**: contact inbox (read/unread, delete).
 - **Perfil**: bilingual profile text and links.
 - **Skills**: add, edit, delete and reorder.
-- **Proyectos**: list (visibility, order) and edit page.
+- **Proyectos**: list (visibility, order) and the edit page.
 
 ## Prerequisites
 
-- Java 17 and Maven 3.9 (or use the bundled `./mvnw`)
+- Java 17 (Maven comes with the project: use the bundled `./mvnw` wrapper, currently Maven 3.10.0)
 - Node.js `^22.22.3` or `^24.15.0`
 - Docker, **running** — required by Docker Compose and by the backend tests (Testcontainers)
 
@@ -202,13 +202,20 @@ The Docker image builds with `PRERENDER=false`: no API exists while `docker comp
 
 Visitors only load static files: public links point at prerendered pages and the first load reuses build-time data, so nobody waits for the sleeping API. The Cloudflare build wakes it (retrying for ~3 min). The only browser calls go to the contact form: a `no-cors` ping to `/api/health/liveness` when the section comes near the viewport wakes the API before the visitor presses Send, and the CSP `connect-src` allows exactly the `API_URL` origin.
 
-Admin: the panel lives at `/es/admin/` (Spanish only, rendered in the browser, never indexed). Generate `JWT_SECRET` in PowerShell with `$b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)`. **Set `JWT_SECRET`, `ADMIN_USERNAME` and `ADMIN_PASSWORD` in Render before deploying code that needs them**: a missing or short `JWT_SECRET` stops the new deploy, and Render keeps serving the previous one. Likewise `CORS_ALLOWED_ORIGINS` must exist before the site calls the API. Locally, `docker compose` provides development-only values (see `.env.example`).
+Admin: the panel lives at `/es/admin/` (Spanish only, rendered in the browser, never indexed). Generate `JWT_SECRET` in PowerShell with `$b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)`. **Deploy order: set `JWT_SECRET`, `ADMIN_USERNAME` and `ADMIN_PASSWORD` in Render before deploying the backend code that needs them** (a missing or short `JWT_SECRET` stops the new deploy, and Render keeps serving the previous one), and set `CORS_ALLOWED_ORIGINS` before the site (built by Cloudflare) calls the API. Locally, `docker compose` provides development-only values (see `.env.example`).
 
 Publishing: create the hook in the Cloudflare dashboard (Worker `victor-hidalgo` → Settings → Builds → Deploy Hooks → name it, branch `main`) and set its URL as `CLOUDFLARE_DEPLOY_HOOK_URL` in Render. The URL is a secret: anyone who has it can trigger builds, and the API never logs or returns it. Without it, "Publicar" answers 503 and the rest of the panel works.
 
 Database roles: each module owns a schema (`profile`, `projects`, `contact`, `auth`, `publishing`). Flyway migrates as the owner (`DB_MIGRATION_USERNAME`/`DB_MIGRATION_PASSWORD`); the app connects as `portfolio_app`, which can read and write data but not create, alter or drop anything. Create that role **with SQL** as the owner — `CREATE ROLE portfolio_app WITH LOGIN PASSWORD '…'; GRANT CONNECT ON DATABASE neondb TO portfolio_app;` — never in the Neon console, whose roles join `neon_superuser`. The API also rate-limits each client (60 requests/minute, keyed on Cloudflare's `CF-Connecting-IP`), refuses POST bodies over 16 KiB, and allows CORS only from `CORS_ALLOWED_ORIGINS`.
 
 Security: `_headers` sets a CSP whose script allow-list is the SHA-256 of each inline script found in the build (no `'unsafe-inline'` for scripts), plus HSTS, `nosniff`, `X-Frame-Options: DENY`, a referrer policy and a permissions policy. Secrets live only in the Render dashboard. Admin tokens stop working as soon as the admin password changes or the admin is removed; rotating `JWT_SECRET` revokes every token at once. Rate limits count IPv6 clients per /64. `CLOUDFLARE_DEPLOY_HOOK_URL` must be an `https://api.cloudflare.com/...` URL, otherwise publishing stays disabled. CI runs every test suite on each push; Dependabot proposes weekly updates.
+
+### Known limitations (conscious decisions)
+
+- **Client address.** Rate limits key on Cloudflare's `CF-Connecting-IP`; when that header is missing the socket address is used instead. Behind Cloudflare in production the header is always present, so the fallback only matters for local runs and direct calls to Render.
+- **Zero published projects fails the build.** The prerender refuses to produce a site without project pages. The admin panel prevents this state (hiding or deleting the last published project answers `409`), so it only happens if the database is edited by hand.
+- **Rate limits** (per client, in memory, so a restart resets them): 60 API requests per minute (`RATE_LIMIT_PER_MINUTE`); 5 contact messages per hour (`CONTACT_PER_CLIENT_PER_HOUR`) and at most 50 stored per rolling 24 hours across all clients (`CONTACT_DAILY_CAP`); 5 failed login attempts per 15 minutes (`LOGIN_ATTEMPTS`, `LOGIN_WINDOW`). Concurrent contact submits wait at most 5 s for the daily-cap lock, then get `503` and may retry.
+- **Body limits.** Requests that send a body must declare its size; at most 16 KiB, and 64 KiB under `/api/admin/`.
 
 ## Translations
 
