@@ -29,7 +29,7 @@ class ProblemAuthenticationHandlers implements AuthenticationEntryPoint, AccessD
         write(response, HttpStatus.FORBIDDEN, "Access denied", request);
     }
 
-    private static void write(HttpServletResponse response, HttpStatus status, String detail, HttpServletRequest request)
+    static void write(HttpServletResponse response, HttpStatus status, String detail, HttpServletRequest request)
             throws IOException {
         response.setStatus(status.value());
         response.setHeader("Cache-Control", "no-store");

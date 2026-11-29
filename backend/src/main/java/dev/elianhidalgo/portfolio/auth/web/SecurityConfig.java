@@ -1,5 +1,6 @@
 package dev.elianhidalgo.portfolio.auth.web;
 
+import dev.elianhidalgo.portfolio.auth.application.AdminTokenPolicy;
 import dev.elianhidalgo.portfolio.auth.application.JwtSettings;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,12 +14,14 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Stateless security: only {@code /api/admin/**} needs a valid admin token; everything else
- * stays public. No sessions or cookies are used, so CSRF does not apply. CORS and response
- * headers are handled by the shared filters, which run before this chain.
+ * Stateless security: only {@code /api/admin/**} needs a valid admin token, signed and still
+ * matching the current admin; everything else stays public. No sessions or cookies are used,
+ * so CSRF does not apply. CORS and response headers are handled by the shared filters, which
+ * run before this chain.
  */
 @Configuration
 class SecurityConfig {
@@ -41,7 +44,7 @@ class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, AdminTokenPolicy tokenPolicy) throws Exception {
         var problems = new ProblemAuthenticationHandlers();
         return http
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -58,6 +61,8 @@ class SecurityConfig {
                         .jwt(Customizer.withDefaults())
                         .authenticationEntryPoint(problems)
                         .accessDeniedHandler(problems))
+                // A signed token also has to match the current admin (subject, issued after the last change).
+                .addFilterAfter(new AdminTokenFreshnessFilter(tokenPolicy, problems), BearerTokenAuthenticationFilter.class)
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(problems)
                         .accessDeniedHandler(problems))

@@ -13,16 +13,24 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import dev.elianhidalgo.portfolio.TestTokens;
 import dev.elianhidalgo.portfolio.TestcontainersConfiguration;
+import dev.elianhidalgo.portfolio.auth.application.AdminAccountInitializer;
+import dev.elianhidalgo.portfolio.auth.application.AdminCredentials;
+import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** Only a valid admin token opens /api/admin/**; everything public stays public. */
 @SpringBootTest
@@ -32,6 +40,31 @@ class AdminAccessTests {
 
     @Autowired
     MockMvc mockMvc;
+
+    @Autowired
+    AdminAccountInitializer initializer;
+
+    @Autowired
+    PostgreSQLContainer postgres;
+
+    private JdbcTemplate owner;
+
+    @BeforeEach
+    void connectAsOwner() {
+        owner = new JdbcTemplate(new SingleConnectionDataSource(
+                postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword(), true));
+    }
+
+    @AfterEach
+    void restoreTheAdmin() {
+        initializer.sync(new AdminCredentials(TestcontainersConfiguration.ADMIN_USERNAME, TestcontainersConfiguration.ADMIN_PASSWORD));
+        owner.update("update auth.admin_user set updated_at = now() - interval '1 day'");
+    }
+
+    private static String tokenFor(String subject, Instant issuedAt, Instant notBefore) {
+        return TestTokens.signed(TestcontainersConfiguration.JWT_SECRET, "portfolio-api", subject, issuedAt, notBefore,
+                Duration.ofHours(2));
+    }
 
     private ResultActions session(String authorization) throws Exception {
         var request = get("/api/admin/session");
@@ -87,6 +120,48 @@ class AdminAccessTests {
     @Test
     void rejectsMalformedAuthorizationHeader() throws Exception {
         expectUnauthorized(session("Bearer not-a-jwt"));
+    }
+
+    @Test
+    void rejectsTokenIssuedBeforeThePasswordChange() throws Exception {
+        owner.update("update auth.admin_user set updated_at = now()");
+        String stale = tokenFor("admin", Instant.now().minus(Duration.ofMinutes(10)), null);
+        expectUnauthorized(session("Bearer " + stale));
+    }
+
+    @Test
+    void tokenIssuedInTheSameSecondAsThePasswordChangeIsAccepted() throws Exception {
+        // The database clock decides the second, so container clock drift cannot flake the test.
+        Instant second = owner.queryForObject("select date_trunc('second', now())", Timestamp.class).toInstant();
+        owner.update("update auth.admin_user set updated_at = ?::timestamptz + interval '0.7 second'", Timestamp.from(second));
+        session("Bearer " + tokenFor("admin", second, null)).andExpect(status().isOk());
+    }
+
+    @Test
+    void rejectsTokenForAnotherUsername() throws Exception {
+        expectUnauthorized(session("Bearer " + tokenFor("someone-else", Instant.now(), null)));
+    }
+
+    @Test
+    void rejectsTokenOnceTheAdminIsRemoved() throws Exception {
+        String token = TestTokens.valid();
+        owner.update("delete from auth.admin_user");
+        expectUnauthorized(session("Bearer " + token));
+    }
+
+    @Test
+    void rejectsTokenNotValidYet() throws Exception {
+        // Beyond the validator's default 60 s clock skew.
+        Instant now = Instant.now();
+        expectUnauthorized(session("Bearer " + tokenFor("admin", now, now.plus(Duration.ofMinutes(5)))));
+    }
+
+    @Test
+    void secretRotationRevokesEveryToken() throws Exception {
+        // A token minted under the previous JWT_SECRET: rotating the secret signs everyone out at once.
+        String underOldSecret = TestTokens.signed(TestTokens.OTHER_SECRET, "portfolio-api", "admin", Instant.now(), null,
+                Duration.ofHours(2));
+        expectUnauthorized(session("Bearer " + underOldSecret));
     }
 
     @Test
