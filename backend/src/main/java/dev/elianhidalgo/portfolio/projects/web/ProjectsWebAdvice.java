@@ -3,6 +3,7 @@ package dev.elianhidalgo.portfolio.projects.web;
 import dev.elianhidalgo.portfolio.projects.application.DuplicateSlugException;
 import dev.elianhidalgo.portfolio.projects.application.InvalidProjectOrderException;
 import dev.elianhidalgo.portfolio.projects.application.LastPublishedProjectException;
+import dev.elianhidalgo.portfolio.projects.application.ProjectNotFoundException;
 import java.util.stream.Collectors;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -13,10 +14,15 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/** Problem JSON for the admin projects endpoints; validation errors name the field. */
+/** Problem JSON for the projects endpoints; validation errors name the field. */
 @Order(Ordered.HIGHEST_PRECEDENCE)
-@RestControllerAdvice(assignableTypes = AdminProjectsController.class)
+@RestControllerAdvice(assignableTypes = {ProjectController.class, AdminProjectsController.class})
 class ProjectsWebAdvice {
+
+    @ExceptionHandler(ProjectNotFoundException.class)
+    ResponseEntity<ProblemDetail> notFound(ProjectNotFoundException exception) {
+        return problem(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
 
     @ExceptionHandler(DuplicateSlugException.class)
     ResponseEntity<ProblemDetail> duplicate(DuplicateSlugException exception) {

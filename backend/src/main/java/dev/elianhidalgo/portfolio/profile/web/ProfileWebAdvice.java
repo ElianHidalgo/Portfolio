@@ -2,6 +2,7 @@ package dev.elianhidalgo.portfolio.profile.web;
 
 import dev.elianhidalgo.portfolio.profile.application.DuplicateSkillNameException;
 import dev.elianhidalgo.portfolio.profile.application.InvalidSkillOrderException;
+import dev.elianhidalgo.portfolio.profile.application.ProfileNotFoundException;
 import dev.elianhidalgo.portfolio.profile.application.SkillNotFoundException;
 import java.util.stream.Collectors;
 import org.springframework.core.Ordered;
@@ -13,10 +14,15 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/** Problem JSON for the admin profile and skills endpoints; validation errors name the field. */
+/** Problem JSON for the profile endpoints; validation errors name the field. */
 @Order(Ordered.HIGHEST_PRECEDENCE)
-@RestControllerAdvice(assignableTypes = {AdminProfileController.class, AdminSkillsController.class})
+@RestControllerAdvice(assignableTypes = {ProfileController.class, AdminProfileController.class, AdminSkillsController.class})
 class ProfileWebAdvice {
+
+    @ExceptionHandler(ProfileNotFoundException.class)
+    ResponseEntity<ProblemDetail> profileNotFound(ProfileNotFoundException exception) {
+        return problem(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
 
     @ExceptionHandler(SkillNotFoundException.class)
     ResponseEntity<ProblemDetail> notFound(SkillNotFoundException exception) {

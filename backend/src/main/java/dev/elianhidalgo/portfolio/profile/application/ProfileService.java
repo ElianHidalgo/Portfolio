@@ -18,8 +18,7 @@ public class ProfileService {
 
     @Transactional(readOnly = true)
     public ProfileWithSkills getProfile() {
-        var profile = profiles.findAll().stream()
-                .findFirst()
+        var profile = profiles.findFirstByOrderByIdAsc()
                 .orElseThrow(ProfileNotFoundException::new);
         return new ProfileWithSkills(profile, skills.findAllByOrderByDisplayOrderAscNameAsc());
     }

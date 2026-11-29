@@ -20,7 +20,7 @@ public class ProfileEditor {
 
     @Transactional
     public ProfileWithSkills update(ProfileChanges changes) {
-        var profile = profiles.findAll().stream().findFirst().orElseThrow(ProfileNotFoundException::new);
+        var profile = profiles.findFirstByOrderByIdAsc().orElseThrow(ProfileNotFoundException::new);
         profile.update(changes, Instant.now());
         return new ProfileWithSkills(profile, skills.findAllByOrderByDisplayOrderAscNameAsc());
     }
