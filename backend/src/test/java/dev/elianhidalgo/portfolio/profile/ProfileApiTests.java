@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import dev.elianhidalgo.portfolio.TestcontainersConfiguration;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -17,8 +18,10 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -31,6 +34,9 @@ class ProfileApiTests {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    PostgreSQLContainer postgres;
 
     @Test
     void returnsOwnerProfileInBothLanguages() throws Exception {
@@ -72,11 +78,23 @@ class ProfileApiTests {
 
     @Test
     void returnsNotFoundProblemWhenProfileIsMissing() throws Exception {
-        jdbc.update("delete from profile.profile");
-
-        mockMvc.perform(get("/api/profile"))
-                .andExpect(status().isNotFound())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.detail").value("Profile has not been created yet"));
+        // The app role may only update the profile, so removing it takes the owner connection;
+        // that change is committed, hence the explicit restore.
+        var ownerConnection = new SingleConnectionDataSource(
+                postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword(), true);
+        var owner = new JdbcTemplate(ownerConnection);
+        Map<String, Object> row = owner.queryForMap("select * from profile.profile");
+        owner.update("delete from profile.profile");
+        try {
+            mockMvc.perform(get("/api/profile"))
+                    .andExpect(status().isNotFound())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                    .andExpect(jsonPath("$.detail").value("Profile has not been created yet"));
+        } finally {
+            String columns = String.join(", ", row.keySet());
+            String marks = String.join(", ", java.util.Collections.nCopies(row.size(), "?"));
+            owner.update("insert into profile.profile (" + columns + ") values (" + marks + ")", row.values().toArray());
+            ownerConnection.destroy();
+        }
     }
 }

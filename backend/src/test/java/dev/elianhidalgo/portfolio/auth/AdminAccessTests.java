@@ -1,5 +1,6 @@
 package dev.elianhidalgo.portfolio.auth;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsStringIgnoringCase;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
@@ -172,6 +173,13 @@ class AdminAccessTests {
         mockMvc.perform(get("/api/health")).andExpect(status().isOk());
         mockMvc.perform(post("/api/contact").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void defaultLogoutEndpointIsGone() throws Exception {
+        var result = mockMvc.perform(post("/logout")).andReturn().getResponse();
+        assertThat(result.getStatus()).isNotEqualTo(302);
+        assertThat(result.getHeader("Location")).isNull();
     }
 
     @Test

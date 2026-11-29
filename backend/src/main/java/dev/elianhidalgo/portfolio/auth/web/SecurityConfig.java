@@ -53,6 +53,8 @@ class SecurityConfig {
                 // ApiHeadersFilter owns the response headers (public GETs stay cacheable).
                 .headers(AbstractHttpConfigurer::disable)
                 .requestCache(AbstractHttpConfigurer::disable)
+                // No default /logout: tokens are stateless, so signing out happens in the client.
+                .logout(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/api/admin/**").authenticated()
                         .anyRequest().permitAll())

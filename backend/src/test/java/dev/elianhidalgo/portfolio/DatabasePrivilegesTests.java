@@ -68,6 +68,41 @@ class DatabasePrivilegesTests {
     }
 
     @Test
+    void runtimeRoleCannotRewritePublicationHistory() throws SQLException {
+        try (Connection connection = asAppRole(); Statement statement = connection.createStatement()) {
+            connection.setAutoCommit(false);
+            assertThatThrownBy(() -> statement.execute("update publishing.publication set build_id = null"))
+                    .isInstanceOf(SQLException.class)
+                    .extracting(e -> ((SQLException) e).getSQLState()).isEqualTo(INSUFFICIENT_PRIVILEGE);
+            connection.rollback();
+            assertThatThrownBy(() -> statement.execute("delete from publishing.publication"))
+                    .isInstanceOf(SQLException.class)
+                    .extracting(e -> ((SQLException) e).getSQLState()).isEqualTo(INSUFFICIENT_PRIVILEGE);
+            connection.rollback();
+            assertThat(statement.executeUpdate(
+                    "insert into publishing.publication(requested_at, build_id) values (now(), 'priv-test')")).isEqualTo(1);
+            connection.rollback();
+        }
+    }
+
+    @Test
+    void runtimeRoleCanOnlyUpdateTheProfile() throws SQLException {
+        try (Connection connection = asAppRole(); Statement statement = connection.createStatement()) {
+            connection.setAutoCommit(false);
+            assertThatThrownBy(() -> statement.execute("delete from profile.profile"))
+                    .isInstanceOf(SQLException.class)
+                    .extracting(e -> ((SQLException) e).getSQLState()).isEqualTo(INSUFFICIENT_PRIVILEGE);
+            connection.rollback();
+            assertThatThrownBy(() -> statement.execute("insert into profile.profile select * from profile.profile"))
+                    .isInstanceOf(SQLException.class)
+                    .extracting(e -> ((SQLException) e).getSQLState()).isEqualTo(INSUFFICIENT_PRIVILEGE);
+            connection.rollback();
+            assertThat(statement.executeUpdate("update profile.profile set location = location")).isEqualTo(1);
+            connection.rollback();
+        }
+    }
+
+    @Test
     void runtimeRoleCanStoreMessagesButNotAlterTheContactSchema() throws SQLException {
         try (Connection connection = asAppRole(); Statement statement = connection.createStatement()) {
             connection.setAutoCommit(false);
