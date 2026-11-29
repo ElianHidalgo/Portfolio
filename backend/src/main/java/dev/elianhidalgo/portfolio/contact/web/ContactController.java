@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import java.time.Duration;
 import java.util.OptionalLong;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -22,7 +23,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Receives the public contact form. Every outcome a sender may see is 202 (stored, or
- * silently dropped when the honeypot is filled), 400 (invalid) or 429 (too many messages).
+ * silently dropped when the honeypot is filled), 400 (invalid), 429 (too many messages) or
+ * 503 (the daily-cap lock stayed busy past its timeout).
  * Request fields are never logged.
  */
 @RestController
@@ -54,6 +56,13 @@ public class ContactController {
     @ExceptionHandler(InboxFullException.class)
     ResponseEntity<ProblemDetail> inboxFull(InboxFullException exception) {
         return tooManyRequests(exception.getMessage(), 3600);
+    }
+
+    /** Another submit held the daily-cap lock too long; the sender may simply retry. */
+    @ExceptionHandler(CannotAcquireLockException.class)
+    ResponseEntity<ProblemDetail> capLockBusy(CannotAcquireLockException exception) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, "Please try again in a moment"));
     }
 
     private static ResponseEntity<ProblemDetail> tooManyRequests(String detail, long retryAfterSeconds) {

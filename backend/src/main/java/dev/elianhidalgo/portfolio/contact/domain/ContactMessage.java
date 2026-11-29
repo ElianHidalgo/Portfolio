@@ -7,6 +7,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import org.hibernate.annotations.Generated;
+import org.hibernate.generator.EventType;
 
 /** A message a visitor sent from the public contact form. */
 @Entity
@@ -22,7 +24,9 @@ public class ContactMessage {
     private String body;
     private String locale;
 
-    @Column(name = "created_at")
+    /** Set by the database ({@code default now()}): the same clock the daily cap counts with. */
+    @Generated(event = EventType.INSERT)
+    @Column(name = "created_at", insertable = false, updatable = false)
     private Instant createdAt;
 
     private boolean read;
@@ -34,7 +38,6 @@ public class ContactMessage {
         this.email = email;
         this.body = body;
         this.locale = locale;
-        this.createdAt = Instant.now();
     }
 
     public void markRead(boolean read) {

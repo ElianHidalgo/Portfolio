@@ -70,7 +70,7 @@ class ContactServiceConcurrencyTests {
             List<Future<?>> sends = new ArrayList<>();
             for (int i = 0; i < SENDERS; i++) {
                 sends.add(pool.submit(() -> {
-                    start.await(10, TimeUnit.SECONDS);
+                    assertThat(start.await(10, TimeUnit.SECONDS)).isTrue();
                     try {
                         contact.submit(new NewContactMessage(
                                 "Ana", "ana@example.com", "Hello, I have a project.", "es"));
