@@ -228,6 +228,28 @@ class AdminProjectsApiTests {
     }
 
     @Test
+    void createAcceptsASlugWithSurroundingSpaces() throws Exception {
+        send(post("/api/admin/projects"), body("slug", "\"  my-game  \""))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.slug").value("my-game"));
+
+        assertThat(owner.queryForObject("select count(*) from projects.project where slug = 'my-game'",
+                Integer.class)).isEqualTo(1);
+    }
+
+    @Test
+    void invalidTechnologiesAreReportedUnderTechnologies() throws Exception {
+        String tooLong = "[\"" + "x".repeat(41) + "\"]";
+        String expected = "technologies must list up to 20 different names of 1 to 40 characters";
+        send(post("/api/admin/projects"), body("technologies", tooLong))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value(expected));
+        send(put("/api/admin/projects/" + idOf("portfolio")), body("technologies", tooLong))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value(expected));
+    }
+
+    @Test
     void updatesEveryEditableField() throws Exception {
         long id = idOf("gamevault");
 

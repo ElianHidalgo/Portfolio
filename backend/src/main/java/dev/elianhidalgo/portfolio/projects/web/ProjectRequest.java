@@ -3,12 +3,20 @@ package dev.elianhidalgo.portfolio.projects.web;
 import dev.elianhidalgo.portfolio.projects.domain.ProjectChanges;
 import dev.elianhidalgo.portfolio.shared.SafeLink;
 import dev.elianhidalgo.portfolio.shared.TextRules;
+import jakarta.validation.Constraint;
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.Payload;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.lang.annotation.Documented;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -16,13 +24,14 @@ import java.util.Locale;
 /**
  * The project form as sent by the admin, without the slug (it is fixed once created). Values are
  * trimmed before validation, so the limits apply to what is stored; empty links become null.
+ * Both records share the normalization helpers and the {@link Technologies} rule below.
  * Control characters are refused (PostgreSQL rejects NUL); descriptions may contain tabs and line breaks.
  */
 public record ProjectRequest(
         @NotNull @Valid Title title,
         @NotNull @Valid Summary summary,
         @NotNull @Valid Description description,
-        @NotNull @Size(max = 20) List<String> technologies,
+        @NotNull @Size(max = 20) @Technologies List<String> technologies,
         @Size(max = 500) @SafeLink String repoUrl,
         @Size(max = 500) @SafeLink String demoUrl,
         @NotNull Boolean featured,
@@ -66,21 +75,17 @@ public record ProjectRequest(
             @NotNull @Valid Title title,
             @NotNull @Valid Summary summary,
             @NotNull @Valid Description description,
-            @NotNull @Size(max = 20) List<String> technologies,
+            @NotNull @Size(max = 20) @Technologies List<String> technologies,
             @Size(max = 500) @SafeLink String repoUrl,
             @Size(max = 500) @SafeLink String demoUrl,
             @NotNull Boolean featured,
             @NotNull Boolean published) {
 
         public Create {
-            technologies = stripAll(technologies);
-            repoUrl = blankToNull(repoUrl);
-            demoUrl = blankToNull(demoUrl);
-        }
-
-        @AssertTrue(message = "must list up to 20 different names of 1 to 40 characters")
-        public boolean isTechnologiesValid() {
-            return validTechnologies(technologies);
+            slug = strip(slug);
+            technologies = normalizeTechnologies(technologies);
+            repoUrl = normalizeLink(repoUrl);
+            demoUrl = normalizeLink(demoUrl);
         }
 
         ProjectRequest form() {
@@ -89,14 +94,9 @@ public record ProjectRequest(
     }
 
     public ProjectRequest {
-        technologies = stripAll(technologies);
-        repoUrl = blankToNull(repoUrl);
-        demoUrl = blankToNull(demoUrl);
-    }
-
-    @AssertTrue(message = "must list up to 20 different names of 1 to 40 characters")
-    public boolean isTechnologiesValid() {
-        return validTechnologies(technologies);
+        technologies = normalizeTechnologies(technologies);
+        repoUrl = normalizeLink(repoUrl);
+        demoUrl = normalizeLink(demoUrl);
     }
 
     ProjectChanges toChanges() {
@@ -104,25 +104,47 @@ public record ProjectRequest(
                 description.en(), technologies, repoUrl, demoUrl, featured, published);
     }
 
-    /** Entries are 1 to 40 characters without control characters; "Java" and "java" count as the same. */
-    private static boolean validTechnologies(List<String> technologies) {
-        if (technologies == null) {
-            return true; // reported by @NotNull
-        }
-        var seen = new HashSet<String>();
-        return technologies.stream().allMatch(t -> t != null && !t.isEmpty() && t.length() <= 40
-                && t.matches(TextRules.NO_CONTROL) && seen.add(t.toLowerCase(Locale.ROOT)));
+    /** Technologies are stored stripped. */
+    private static List<String> normalizeTechnologies(List<String> technologies) {
+        return technologies == null ? null : technologies.stream().map(ProjectRequest::strip).toList();
     }
 
-    private static List<String> stripAll(List<String> values) {
-        return values == null ? null : values.stream().map(ProjectRequest::strip).toList();
+    /** Links are stored stripped; an empty link means none. */
+    private static String normalizeLink(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
     }
 
     private static String strip(String value) {
         return value == null ? null : value.strip();
     }
 
-    private static String blankToNull(String value) {
-        return value == null || value.isBlank() ? null : value.strip();
+    /**
+     * Entries are 1 to 40 characters without control characters, and "Java" and "java" count as the
+     * same. Null is valid (reported by {@code @NotNull}); the list size is checked by {@code @Size}.
+     */
+    @Documented
+    @Constraint(validatedBy = Technologies.Validator.class)
+    @Target({ElementType.FIELD, ElementType.RECORD_COMPONENT, ElementType.PARAMETER})
+    @Retention(RetentionPolicy.RUNTIME)
+    @interface Technologies {
+
+        String message() default "must list up to 20 different names of 1 to 40 characters";
+
+        Class<?>[] groups() default {};
+
+        Class<? extends Payload>[] payload() default {};
+
+        final class Validator implements ConstraintValidator<Technologies, List<String>> {
+
+            @Override
+            public boolean isValid(List<String> technologies, ConstraintValidatorContext context) {
+                if (technologies == null) {
+                    return true;
+                }
+                var seen = new HashSet<String>();
+                return technologies.stream().allMatch(t -> t != null && !t.isEmpty() && t.length() <= 40
+                        && t.matches(TextRules.NO_CONTROL) && seen.add(t.toLowerCase(Locale.ROOT)));
+            }
+        }
     }
 }
