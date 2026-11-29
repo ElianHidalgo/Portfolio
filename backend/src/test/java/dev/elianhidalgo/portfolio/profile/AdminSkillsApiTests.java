@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -15,11 +16,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import dev.elianhidalgo.portfolio.TestTokens;
 import dev.elianhidalgo.portfolio.TestcontainersConfiguration;
 import dev.elianhidalgo.portfolio.profile.domain.SkillRepository;
-import org.hibernate.exception.ConstraintViolationException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,12 +28,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -176,6 +177,15 @@ class AdminSkillsApiTests {
         assertThat(owner.queryForList(
                 "select indexname from pg_indexes where schemaname = 'profile' and tablename = 'skill'", String.class))
                 .contains("skill_name_key", "skill_name_lower_key");
+    }
+
+    @Test
+    void racingPastTheExistenceCheckStillAnswers409() throws Exception {
+        when(skillRepository.existsByNameIgnoreCase(any())).thenReturn(false);
+
+        send(post("/api/admin/skills"), "{\"name\":\"JAVA\",\"category\":\"BACKEND\"}")
+                .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
     }
 
     @Test
