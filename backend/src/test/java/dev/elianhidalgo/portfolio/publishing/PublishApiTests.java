@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -77,10 +78,12 @@ class PublishApiTests {
     @Test
     void publishTriggersARebuildAndRecordsIt() throws Exception {
         when(trigger.trigger()).thenReturn(Optional.of("b-1"));
-        publishStatus().andExpect(jsonPath("$.configured").value(true)).andExpect(jsonPath("$.lastRequestedAt").isEmpty());
+        publishStatus().andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.configured").value(true)).andExpect(jsonPath("$.lastRequestedAt").isEmpty());
 
         publish()
                 .andExpect(status().isAccepted())
+                .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.configured").value(true))
                 .andExpect(jsonPath("$.lastRequestedAt").isNotEmpty());
 

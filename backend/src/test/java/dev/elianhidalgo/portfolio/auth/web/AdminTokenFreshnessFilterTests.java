@@ -60,6 +60,21 @@ class AdminTokenFreshnessFilterTests {
     }
 
     @Test
+    void notCurrentTokenClearsTheContextAndAnswers401() throws Exception {
+        signInWithJwt();
+        when(policy.isCurrent(any(), any())).thenReturn(false);
+
+        filter.doFilter(request, response, chain);
+
+        assertThat(response.getStatus()).isEqualTo(401);
+        assertThat(response.getHeader("WWW-Authenticate")).isEqualTo("Bearer");
+        assertThat(response.getHeader("Cache-Control")).isEqualTo("no-store");
+        assertThat(response.getContentAsString()).contains("Authentication required").doesNotContain(TOKEN_VALUE);
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+        verify(chain, never()).doFilter(any(), any());
+    }
+
+    @Test
     void currentTokenPassesThrough() throws Exception {
         signInWithJwt();
         when(policy.isCurrent(any(), any())).thenReturn(true);

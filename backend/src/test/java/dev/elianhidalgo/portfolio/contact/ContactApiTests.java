@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import ch.qos.logback.classic.Level;
 import dev.elianhidalgo.portfolio.TestTokens;
 import dev.elianhidalgo.portfolio.TestcontainersConfiguration;
 import dev.elianhidalgo.portfolio.contact.application.ContactService;
@@ -26,6 +27,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -199,6 +201,10 @@ class ContactApiTests {
      */
     @Test
     void busyCapLockAnswers503() throws Exception {
+        // The lock timeout is expected here; Hibernate would log it as an error on every run.
+        var hibernateSqlErrors = (ch.qos.logback.classic.Logger) LoggerFactory.getLogger("org.hibernate.orm.jdbc.error");
+        Level previousLevel = hibernateSqlErrors.getLevel();
+        hibernateSqlErrors.setLevel(Level.OFF);
         ExecutorService sender = Executors.newSingleThreadExecutor();
         try (Connection holder = DriverManager.getConnection(
                 postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())) {
@@ -222,6 +228,7 @@ class ContactApiTests {
         } finally {
             sender.shutdownNow();
             sender.awaitTermination(10, TimeUnit.SECONDS);
+            hibernateSqlErrors.setLevel(previousLevel);
         }
 
         assertThat(storedMessages()).isZero();

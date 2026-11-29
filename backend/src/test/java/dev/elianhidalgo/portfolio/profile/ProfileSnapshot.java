@@ -1,5 +1,7 @@
 package dev.elianhidalgo.portfolio.profile;
 
+import static java.util.Collections.nCopies;
+
 import java.util.List;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -21,14 +23,11 @@ final class ProfileSnapshot {
     }
 
     void restore() {
-        owner.update("""
-                update profile.profile set full_name = ?, headline_es = ?, headline_en = ?, about_es = ?, about_en = ?,
-                    location = ?, email = ?, github_url = ?, linkedin_url = ?, avatar_url = ?, cv_url_es = ?, cv_url_en = ?,
-                    updated_at = ?""",
-                profile.get("full_name"), profile.get("headline_es"), profile.get("headline_en"),
-                profile.get("about_es"), profile.get("about_en"), profile.get("location"), profile.get("email"),
-                profile.get("github_url"), profile.get("linkedin_url"), profile.get("avatar_url"),
-                profile.get("cv_url_es"), profile.get("cv_url_en"), profile.get("updated_at"));
+        // Delete and re-insert, so it also works when a test removed the profile.
+        owner.update("delete from profile.profile");
+        String columns = String.join(", ", profile.keySet());
+        String marks = String.join(", ", nCopies(profile.size(), "?"));
+        owner.update("insert into profile.profile (" + columns + ") values (" + marks + ")", profile.values().toArray());
         owner.update("delete from profile.skill");
         for (var skill : skills) {
             owner.update("insert into profile.skill (id, name, category, display_order) values (?, ?, ?, ?)",

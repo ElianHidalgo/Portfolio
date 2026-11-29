@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -82,6 +83,7 @@ class AdminProfileApiTests {
     void readsTheCurrentProfile() throws Exception {
         mockMvc.perform(asAdmin(get("/api/admin/profile")))
                 .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.fullName").value("Victor Hidalgo"))
                 .andExpect(jsonPath("$.skills[0].id").exists())
                 .andExpect(jsonPath("$.skills[0].name").exists());

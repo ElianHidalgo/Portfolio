@@ -10,7 +10,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import dev.elianhidalgo.portfolio.TestcontainersConfiguration;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -83,7 +82,7 @@ class ProfileApiTests {
         var ownerConnection = new SingleConnectionDataSource(
                 postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword(), true);
         var owner = new JdbcTemplate(ownerConnection);
-        Map<String, Object> row = owner.queryForMap("select * from profile.profile");
+        var seeded = new ProfileSnapshot(owner);
         owner.update("delete from profile.profile");
         try {
             mockMvc.perform(get("/api/profile"))
@@ -91,9 +90,7 @@ class ProfileApiTests {
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                     .andExpect(jsonPath("$.detail").value("Profile has not been created yet"));
         } finally {
-            String columns = String.join(", ", row.keySet());
-            String marks = String.join(", ", java.util.Collections.nCopies(row.size(), "?"));
-            owner.update("insert into profile.profile (" + columns + ") values (" + marks + ")", row.values().toArray());
+            seeded.restore();
             ownerConnection.destroy();
         }
     }

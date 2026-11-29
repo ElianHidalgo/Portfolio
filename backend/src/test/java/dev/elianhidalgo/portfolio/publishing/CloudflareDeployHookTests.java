@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withException;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withNoContent;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
@@ -64,6 +65,27 @@ class CloudflareDeployHookTests {
     @Test
     void unreadableSuccessBodyStillCountsAsTriggered() {
         server.expect(requestTo(HOOK)).andRespond(withSuccess("ok", MediaType.TEXT_PLAIN));
+
+        assertThat(hook.trigger()).isEmpty();
+    }
+
+    @Test
+    void emptyBodyCountsAsTriggered() {
+        server.expect(requestTo(HOOK)).andRespond(withSuccess("", MediaType.APPLICATION_JSON));
+
+        assertThat(hook.trigger()).isEmpty();
+    }
+
+    @Test
+    void nullBodyCountsAsTriggered() {
+        server.expect(requestTo(HOOK)).andRespond(withNoContent());
+
+        assertThat(hook.trigger()).isEmpty();
+    }
+
+    @Test
+    void malformedJsonCountsAsTriggered() {
+        server.expect(requestTo(HOOK)).andRespond(withSuccess("{\"result\":", MediaType.APPLICATION_JSON));
 
         assertThat(hook.trigger()).isEmpty();
     }
