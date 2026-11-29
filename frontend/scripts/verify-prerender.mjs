@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const LOCALES = ['es', 'en'];
+const ADMIN_PAGES = ['admin', 'admin/login', 'admin/mensajes', 'admin/perfil', 'admin/skills', 'admin/proyectos', 'admin/proyectos/editar'];
 // Every loading/error/not-found state in the app carries data-state="…" (whole pages and sections).
 const STATE_MARKER = 'data-state="';
 // Angular writes ngh="…" on hydratable components; without it the browser redraws the page.
@@ -25,7 +26,7 @@ export function verifySiteUrl(env) {
 }
 
 /** Returns a list of problems; empty means the prerender is complete. */
-export function verifyPrerender(distDir) {
+export function verifyPrerender(distDir, env = {}) {
   const problems = [];
   const check = (file, required) => {
     const html = readFileSync(join(distDir, file), 'utf8');
@@ -49,8 +50,14 @@ export function verifyPrerender(distDir) {
       // The admin area is served by these client-only shells (written by copy-root.mjs).
       for (const shell of [join('es', 'admin', 'index.html'), join('es', 'admin', 'login', 'index.html')]) {
         if (!existsSync(join(distDir, shell))) problems.push(`${shell} is missing (admin shell)`);
-        else if (!readFileSync(join(distDir, shell), 'utf8').includes('name="api-origin"')) {
-          problems.push(`${shell}: missing name="api-origin"`);
+      }
+      // With API_URL set (production), every admin page must tell the browser where the API is.
+      if (env.API_URL) {
+        for (const page of ADMIN_PAGES) {
+          const shell = join('es', page, 'index.html');
+          if (existsSync(join(distDir, shell)) && !readFileSync(join(distDir, shell), 'utf8').includes('name="api-origin"')) {
+            problems.push(`${shell}: missing name="api-origin"`);
+          }
         }
       }
     }

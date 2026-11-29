@@ -91,3 +91,20 @@ test('writes admin shells with the API origin and keeps them out of search resul
   assert.equal(existsSync(join(out, 'en', 'admin')), false, 'the admin area is Spanish only');
   assert.match(readFileSync(join(out, '_headers'), 'utf8'), /^\/es\/admin\*\n  X-Robots-Tag: noindex/m);
 });
+
+test('csrShellsUnchangedApartFromInjections: copies differ from the shell only by the api-origin meta', () => {
+  const out = mkdtempSync(join(tmpdir(), 'root-'));
+  const shell = '<html lang="es"><head><link rel="preload" as="font" href="media/f.woff2"><title>x</title></head><body><app-root></app-root></body></html>';
+  for (const locale of ['es', 'en']) {
+    mkdirSync(join(out, locale));
+    writeFileSync(join(out, locale, 'index.csr.html'), shell);
+  }
+  writeRootFiles(out, { API_URL: 'https://api.example/' });
+  const injection = '<meta name="api-origin" content="https://api.example">';
+  for (const page of ['es/404.html', 'es/admin/index.html', 'es/admin/proyectos/editar/index.html']) {
+    assert.equal(readFileSync(join(out, page), 'utf8').replace(injection, ''), shell, page);
+  }
+  assert.equal(readFileSync(join(out, 'es', 'index.csr.html'), 'utf8'), shell);
+  writeRootFiles(out, {});
+  assert.equal(readFileSync(join(out, 'es', 'admin', 'index.html'), 'utf8'), shell);
+});

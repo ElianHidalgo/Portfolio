@@ -21,10 +21,13 @@ export function preloadFont(outDir) {
     // Relative to <base href="/<locale>/">, like every other asset link of the page.
     const link = `<link rel="preload" as="font" type="font/woff2" crossorigin href="media/${fonts[0]}">`;
     for (const file of readdirSync(join(outDir, locale), { recursive: true })) {
-      if (!String(file).endsWith('index.html')) continue;
+      // Every page, including the client-only shell (index.csr.html): copy-root.mjs copies it
+      // afterwards to the 404 pages and the admin shells, which then inherit the preload.
+      if (!String(file).endsWith('.html')) continue;
       const path = join(outDir, locale, String(file));
       const html = readFileSync(path, 'utf8');
       if (html.includes(link)) continue;
+      if (!html.includes('</head>')) throw new Error(`No </head> in ${path}`);
       writeFileSync(path, html.replace('</head>', `${link}</head>`));
     }
   }

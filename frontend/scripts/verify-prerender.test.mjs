@@ -84,8 +84,17 @@ test('reports a home page without the contact section or the API origin', () => 
 
 test('reports missing admin shells', () => {
   const { 'es/admin/login/index.html': _missing, ...withoutLogin } = complete;
-  const problems = verifyPrerender(dist({ ...withoutLogin, 'es/admin/index.html': '<head></head>' }));
+  const problems = verifyPrerender(dist({ ...withoutLogin, 'es/admin/index.html': '<head></head>' }), { API_URL: 'https://api.example' });
   assert.equal(problems.length, 2);
   assert.ok(problems.some((p) => /admin[\\/]login/.test(p)));
   assert.ok(problems.some((p) => /api-origin/.test(p)));
+});
+
+test('failsWhenAnAdminShellLacksApiOrigin: every admin page is checked when API_URL is set', () => {
+  const env = { API_URL: 'https://api.example' };
+  const files = { ...complete, 'es/admin/perfil/index.html': '<head></head>' };
+  const problems = verifyPrerender(dist(files), env);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /es[\\/]admin[\\/]perfil[\\/]index\.html.*api-origin/);
+  assert.deepEqual(verifyPrerender(dist(files), {}), [], 'no API_URL, no api-origin requirement');
 });

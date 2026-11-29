@@ -46,3 +46,21 @@ test('fails when a language has no latin font file', () => {
   const out = site({ media: ['schibsted-grotesk-latin-ext-wght-normal-DEF456.woff2'] });
   assert.throws(() => preloadFont(out), /latin/);
 });
+
+test('addsPreloadTo404AndAdminShells: client-only shells carry the preload, so their copies do too', () => {
+  const out = site();
+  for (const locale of ['es', 'en']) writeFileSync(join(out, locale, '404.html'), PAGE);
+  mkdirSync(join(out, 'es', 'admin'), { recursive: true });
+  writeFileSync(join(out, 'es', 'admin', 'index.html'), PAGE);
+  preloadFont(out);
+  for (const page of [['es', 'index.csr.html'], ['en', 'index.csr.html'], ['es', '404.html'], ['en', '404.html'], ['es', 'admin', 'index.html']]) {
+    assert.equal(preloads(readFileSync(join(out, ...page), 'utf8')).length, 1, page.join('/'));
+  }
+});
+
+test('failsWhenHeadIsMissing', () => {
+  const out = site();
+  const path = join(out, 'es', 'projects', 'demo', 'index.html');
+  writeFileSync(path, '<html><body></body></html>');
+  assert.throws(() => preloadFont(out), (error) => error.message === `No </head> in ${path}`);
+});
