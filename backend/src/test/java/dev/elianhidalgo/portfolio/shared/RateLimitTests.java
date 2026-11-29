@@ -45,6 +45,20 @@ class RateLimitTests {
     }
 
     @Test
+    void rejectionIsAStandardProblem() throws Exception {
+        for (int i = 0; i < 5; i++) {
+            mockMvc.perform(from("203.0.113.6", "/api/projects"));
+        }
+        mockMvc.perform(from("203.0.113.6", "/api/projects"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.type").doesNotExist()) // about:blank is the RFC 9457 default; Spring omits it everywhere
+                .andExpect(jsonPath("$.title").value("Too Many Requests"))
+                .andExpect(jsonPath("$.status").value(429))
+                .andExpect(jsonPath("$.detail").value("Too many requests"))
+                .andExpect(jsonPath("$.instance").value("/api/projects"));
+    }
+
+    @Test
     void clientsAreLimitedIndependently() throws Exception {
         for (int i = 0; i < 6; i++) {
             mockMvc.perform(from("203.0.113.2", "/api/projects"));

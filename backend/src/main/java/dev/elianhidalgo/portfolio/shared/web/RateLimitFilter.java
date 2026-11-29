@@ -7,6 +7,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.net.URI;
 import java.time.Duration;
 import java.util.OptionalLong;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,8 +15,10 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Limits API requests per client (see {@link ClientRateLimiter} and {@link ClientAddress}
@@ -27,8 +30,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class RateLimitFilter extends OncePerRequestFilter {
 
     private final ClientRateLimiter limiter;
+    private final JsonMapper jsonMapper;
 
-    public RateLimitFilter(@Value("${app.rate-limit.requests-per-minute:60}") int requestsPerMinute) {
+    public RateLimitFilter(@Value("${app.rate-limit.requests-per-minute:60}") int requestsPerMinute,
+            JsonMapper jsonMapper) {
+        this.jsonMapper = jsonMapper;
         this.limiter = new ClientRateLimiter(requestsPerMinute, Duration.ofMinutes(1));
     }
 
@@ -51,7 +57,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
         // A rejection must never be cached, even on otherwise cacheable public paths.
         response.setHeader("Cache-Control", "no-store");
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-        response.getWriter().write("{\"type\":\"about:blank\",\"title\":\"Too Many Requests\",\"status\":429,"
-                + "\"detail\":\"Too many requests\",\"instance\":\"" + request.getRequestURI().replace("\"", "") + "\"}");
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, "Too many requests");
+        problem.setInstance(URI.create(request.getRequestURI()));
+        response.setCharacterEncoding("UTF-8");
+        response.getWriter().write(jsonMapper.writeValueAsString(problem));
     }
 }

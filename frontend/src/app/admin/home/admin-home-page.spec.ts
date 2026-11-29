@@ -72,9 +72,11 @@ describe('AdminHomePage', () => {
   it('explains 429, 503 and failures', async () => {
     const cases: Array<[number, object, string]> = [
       [429, {}, 'Ya hay una publicación en curso. Espera un minuto.'],
-      [503, { detail: 'Publishing is not configured' }, 'La publicación no está configurada (falta el deploy hook).'],
+      [503, { type: 'urn:portfolio:problem:publishing-not-configured', detail: 'anything' }, 'La publicación no está configurada (falta el deploy hook).'],
       // Any other 503 (e.g. the token freshness check during a database hiccup) is a plain failure.
       [503, { detail: 'Sign-in check unavailable, try again' }, 'No se pudo publicar. Inténtalo de nuevo.'],
+      // The detail text is not the signal any more; without the stable type it is a plain failure.
+      [503, { detail: 'Publishing is not configured' }, 'No se pudo publicar. Inténtalo de nuevo.'],
       [502, {}, 'No se pudo publicar. Inténtalo de nuevo.'],
     ];
     for (const [status, body, text] of cases) {

@@ -124,4 +124,13 @@ class PublishApiTests {
         publishStatus().andExpect(jsonPath("$.configured").value(false));
         assertThat(publications()).isZero();
     }
+
+    @Test
+    void unconfiguredPublishingHasAStableType() throws Exception {
+        doThrow(new PublishingNotConfiguredException()).when(trigger).trigger();
+
+        publish()
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.type").value("urn:portfolio:problem:publishing-not-configured"));
+    }
 }

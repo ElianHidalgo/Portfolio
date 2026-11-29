@@ -5,6 +5,7 @@ import dev.elianhidalgo.portfolio.publishing.application.PublishTooSoonException
 import dev.elianhidalgo.portfolio.publishing.application.PublishingNotConfiguredException;
 import dev.elianhidalgo.portfolio.publishing.application.PublishingService;
 import dev.elianhidalgo.portfolio.publishing.application.RebuildFailedException;
+import java.net.URI;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +19,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/admin/publish")
 class PublishController {
+
+    private static final URI NOT_CONFIGURED = URI.create("urn:portfolio:problem:publishing-not-configured");
 
     private final PublishingService publishing;
 
@@ -42,7 +45,10 @@ class PublishController {
 
     @ExceptionHandler(PublishingNotConfiguredException.class)
     ResponseEntity<ProblemDetail> notConfigured(PublishingNotConfiguredException exception) {
-        return problem(HttpStatus.SERVICE_UNAVAILABLE, exception.getMessage());
+        ResponseEntity<ProblemDetail> response = problem(HttpStatus.SERVICE_UNAVAILABLE, exception.getMessage());
+        // A stable machine-readable type: the admin UI keys off it, not off the message text.
+        response.getBody().setType(NOT_CONFIGURED);
+        return response;
     }
 
     /** The provider's details stay in the log; the admin gets one clear message. */

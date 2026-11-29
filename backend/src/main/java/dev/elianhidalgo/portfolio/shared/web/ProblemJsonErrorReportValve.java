@@ -17,7 +17,7 @@ class ProblemJsonErrorReportValve extends ErrorReportValve {
     @Override
     protected void report(Request request, Response response, Throwable throwable) {
         int status = response.getStatus();
-        if (status < 400 || response.getContentWritten() > 0) {
+        if (!response.isErrorReportRequired() || status < 400 || response.getContentWritten() > 0) {
             return;
         }
         HttpStatus httpStatus = HttpStatus.resolve(status);
@@ -28,6 +28,7 @@ class ProblemJsonErrorReportValve extends ErrorReportValve {
             Writer writer = response.getReporter();
             if (writer != null) {
                 writer.write("{\"type\":\"about:blank\",\"title\":\"" + title + "\",\"status\":" + status + "}");
+                response.setErrorReported();
                 response.finishResponse();
             }
         } catch (IOException | IllegalStateException ignored) {
