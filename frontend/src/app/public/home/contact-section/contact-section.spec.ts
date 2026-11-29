@@ -156,6 +156,20 @@ describe('ContactSection', () => {
     expect(document.activeElement?.id).toBe('contact-email');
   });
 
+  it('focuses the invalid field only after aria-invalid and the error text are rendered', async () => {
+    const seen: { invalid: string | null; error: boolean }[] = [];
+    field('name').addEventListener('focus', () => {
+      seen.push({
+        invalid: field('name').getAttribute('aria-invalid'),
+        error: el().querySelector('#contact-name-error') !== null,
+      });
+    });
+
+    await submit();
+
+    expect(seen).toEqual([{ invalid: 'true', error: true }]);
+  });
+
   it('marks required fields', () => {
     for (const name of ['name', 'email', 'message']) {
       expect(field(name).getAttribute('aria-required')).toBe('true');
