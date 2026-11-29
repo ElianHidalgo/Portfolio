@@ -1,6 +1,7 @@
 package dev.elianhidalgo.portfolio.profile;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -21,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
@@ -40,6 +42,9 @@ class AdminSkillsApiTests {
 
     @Autowired
     PostgreSQLContainer postgres;
+
+    @Autowired
+    JdbcTemplate appRole;
 
     private SingleConnectionDataSource ownerConnection;
     private JdbcTemplate owner;
@@ -73,6 +78,14 @@ class AdminSkillsApiTests {
 
     private long idOf(String name) {
         return owner.queryForObject("select id from profile.skill where name = ?", Long.class, name);
+    }
+
+    @Test
+    void databaseRejectsANameDifferingOnlyInCase() {
+        assertThatThrownBy(() -> appRole.update(
+                        "insert into profile.skill (name, category, display_order) values (upper(?), 'BACKEND', 999)",
+                        "Java"))
+                .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
