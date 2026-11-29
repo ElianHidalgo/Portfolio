@@ -38,7 +38,7 @@ const ADMIN_SHELL = '<head><meta name="api-origin" content="https://api.example"
 
 const complete = {
   'es/admin/index.html': ADMIN_SHELL,
-  'es/admin/login/index.html': ADMIN_SHELL,
+  ...Object.fromEntries(['admin/login', 'admin/mensajes', 'admin/perfil', 'admin/skills', 'admin/proyectos', 'admin/proyectos/editar'].map((page) => [`es/${page}/index.html`, ADMIN_SHELL])),
   'es/index.html': HOME,
   'en/index.html': HOME,
   'es/projects/gamevault/index.html': PROJECT,
@@ -96,5 +96,20 @@ test('failsWhenAnAdminShellLacksApiOrigin: every admin page is checked when API_
   const problems = verifyPrerender(dist(files), env);
   assert.equal(problems.length, 1);
   assert.match(problems[0], /es[\\/]admin[\\/]perfil[\\/]index\.html.*api-origin/);
-  assert.deepEqual(verifyPrerender(dist(files), {}), [], 'no API_URL, no api-origin requirement');
+  assert.deepEqual(verifyPrerender(dist(files), {}), [], 'no API_URL, no api-origin requirement for the extra pages');
+});
+
+test('reports an admin page that is missing when API_URL is set', () => {
+  const { 'es/admin/skills/index.html': _skills, ...files } = complete;
+  const problems = verifyPrerender(dist(files), { API_URL: 'https://api.example' });
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /es[\\/]admin[\\/]skills[\\/]index\.html is missing/);
+});
+
+test('verifyBuild passes API_URL on: an admin page without api-origin fails the build', () => {
+  const files = { ...complete, 'es/admin/perfil/index.html': '<head></head>' };
+  const problems = verifyBuild({ API_URL: 'https://api.example' }, dist(files));
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /es[\\/]admin[\\/]perfil[\\/]index\.html.*api-origin/);
+  assert.deepEqual(verifyBuild({}, dist(files)), []);
 });

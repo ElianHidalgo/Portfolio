@@ -16,6 +16,8 @@ import { fileURLToPath } from 'node:url';
 import { pickLocale } from './pick-locale.mjs';
 
 const LOCALES = ['es', 'en'];
+/** Admin pages (under es/) that are served by the client-only shell. */
+export const ADMIN_PAGES = ['admin', 'admin/login', 'admin/mensajes', 'admin/perfil', 'admin/skills', 'admin/proyectos', 'admin/proyectos/editar'];
 
 /** SHA-256 hashes of every executable inline <script> in the built HTML (CSP allow-list). */
 function inlineScriptHashes(outDir) {
@@ -93,7 +95,7 @@ export function writeRootFiles(outDir, env = process.env) {
     if (!existsSync(shell)) continue;
     writeShell(shell, join(outDir, locale, '404.html'));
     if (locale === 'es') {
-      for (const page of ['admin', 'admin/login', 'admin/mensajes', 'admin/perfil', 'admin/skills', 'admin/proyectos', 'admin/proyectos/editar']) writeShell(shell, join(outDir, locale, page, 'index.html'));
+      for (const page of ADMIN_PAGES) writeShell(shell, join(outDir, locale, page, 'index.html'));
     }
   }
   // Last: the hashes must cover every page, including the root page written above.
