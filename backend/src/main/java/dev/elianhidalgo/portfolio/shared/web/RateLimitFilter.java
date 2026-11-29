@@ -58,6 +58,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
         response.setHeader("Cache-Control", "no-store");
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, "Too many requests");
+        // Bodies written by hand outside Spring MVC carry type about:blank explicitly.
+        problem.setType(URI.create("about:blank"));
         problem.setInstance(URI.create(request.getRequestURI()));
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(jsonMapper.writeValueAsString(problem));

@@ -30,9 +30,10 @@ describe('ServerApiUrlBackend', () => {
     expect(inner.urls).toEqual(['/assets/x.json']);
   });
 
-  it('does not rewrite absolute URLs of other origins, even with an /api/ path', async () => {
+  it('rewrites API calls made absolute with the real prerender platform origin', async () => {
     const inner = new RecordingBackend();
-    await firstValueFrom(new ServerApiUrlBackend(inner, 'http://api.test').handle(new HttpRequest('GET', 'https://example.com/api/x')));
-    expect(inner.urls).toEqual(['https://example.com/api/x']);
+    const request = new HttpRequest('GET', 'http://ng-localhost/api/profile');
+    await firstValueFrom(new ServerApiUrlBackend(inner, 'http://api.test').handle(request));
+    expect(inner.urls).toEqual(['http://api.test/api/profile']);
   });
 });
