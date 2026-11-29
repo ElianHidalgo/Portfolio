@@ -40,3 +40,33 @@
   letter-spacing: -0.015em;
   line-height: 1.3;
 }
+
+/* One small technology icon per skill, in the text colour; on hover it takes the brand
+   colour, or the accent where the brand colour would not stand out from the paper. */
+.skills__list li {
+  --icon-hover: var(--brand-light, var(--color-accent));
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+
+  @media (prefers-color-scheme: dark) {
+    --icon-hover: var(--brand-dark, var(--color-accent));
+  }
+
+  &:hover .skills__icon {
+    color: var(--icon-hover);
+  }
+}
+
+.skills__icon {
+  flex: none;
+  width: 0.85em;
+  height: 0.85em;
+  fill: currentColor;
+  transition: color 0.2s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

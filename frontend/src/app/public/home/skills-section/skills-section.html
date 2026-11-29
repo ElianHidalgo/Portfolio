@@ -7,7 +7,12 @@
           <h3 class="skills__category">{{ group.label }}</h3>
           <ul class="skills__list" translate="no">
             @for (skill of group.skills; track skill.name) {
-              <li>{{ skill.name }}</li>
+              <li [style]="skill.hoverColours">
+                <svg class="skills__icon" aria-hidden="true" focusable="false" [attr.viewBox]="skill.icon.viewBox">
+                  <path [attr.d]="skill.icon.path" [attr.fill-rule]="skill.icon.fillRule" />
+                </svg>
+                {{ skill.name }}
+              </li>
             }
           </ul>
         </div>
