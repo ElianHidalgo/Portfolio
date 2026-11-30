@@ -1,4 +1,4 @@
-import { Component, LOCALE_ID } from '@angular/core';
+import { ApplicationRef, Component, LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -29,6 +29,27 @@ describe('SiteHeader', () => {
     const header = await headerAt('/projects/gamevault');
     const lang = header.querySelector('a.lang-switch');
     expect(lang?.getAttribute('href')).toBe('/en/projects/gamevault/');
+  });
+
+  it('switches between the light and dark themes', async () => {
+    // jsdom has no matchMedia; the device prefers light here.
+    window.matchMedia ??= ((query: string) =>
+      ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList);
+    document.documentElement.dataset['theme'] = 'light';
+    const header = await headerAt('/');
+    const toggle = header.querySelector<HTMLButtonElement>('button.theme-toggle')!;
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+
+    toggle.click();
+    TestBed.inject(ApplicationRef).tick();
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+
+    toggle.click();
+    TestBed.inject(ApplicationRef).tick();
+    expect(document.documentElement.dataset['theme']).toBe('light');
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    document.documentElement.removeAttribute('data-theme');
   });
 
   it('links its sections to the home page', async () => {

@@ -2,6 +2,7 @@ import { Component, DestroyRef, LOCALE_ID, afterNextRender, computed, inject, si
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
+import { currentTheme, setTheme } from '../../theme';
 
 @Component({
   selector: 'app-site-header',
@@ -13,6 +14,9 @@ export class SiteHeader {
 
   /** Id of the home section currently in view, for the nav indicator (browser only). */
   protected readonly active = signal<string | null>(null);
+
+  /** Whether the dark theme is in effect; null until the browser renders (unknown when prerendering). */
+  protected readonly dark = signal<boolean | null>(null);
 
   protected readonly isSpanish = inject(LOCALE_ID).startsWith('es');
 
@@ -44,11 +48,25 @@ export class SiteHeader {
       const onScroll = () => (frame ||= requestAnimationFrame(update));
       window.addEventListener('scroll', onScroll, { passive: true });
       update();
+
+      // Keep the toggle state in step with the device theme while the visitor has not chosen.
+      const deviceDark = window.matchMedia('(prefers-color-scheme: dark)');
+      const syncTheme = () => this.dark.set(currentTheme(window) === 'dark');
+      deviceDark.addEventListener('change', syncTheme);
+      syncTheme();
+
       destroyRef.onDestroy(() => {
+        deviceDark.removeEventListener('change', syncTheme);
         window.removeEventListener('scroll', onScroll);
         cancelAnimationFrame(frame);
       });
     });
+  }
+
+  protected toggleTheme(): void {
+    const dark = !this.dark();
+    setTheme(window, dark ? 'dark' : 'light');
+    this.dark.set(dark);
   }
 }
 

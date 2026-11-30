@@ -50,10 +50,6 @@
   align-items: center;
   gap: 0.4em;
 
-  @media (prefers-color-scheme: dark) {
-    --icon-hover: var(--brand-dark, var(--color-accent));
-  }
-
   &:hover .skills__icon {
     color: var(--icon-hover);
   }
@@ -69,4 +65,15 @@
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
+}
+
+/* Dark theme (device preference or the visitor's choice): use the dark-paper brand colour. */
+@media (prefers-color-scheme: dark) {
+  :host-context(html:not([data-theme='light'])) .skills__list li {
+    --icon-hover: var(--brand-dark, var(--color-accent));
+  }
+}
+
+:host-context(html[data-theme='dark']) .skills__list li {
+  --icon-hover: var(--brand-dark, var(--color-accent));
 }

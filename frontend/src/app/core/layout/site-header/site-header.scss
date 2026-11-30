@@ -64,3 +64,73 @@
 .lang-switch {
   color: var(--color-ink);
 }
+
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+/* Light/dark switch: shows the moon in the light theme and the sun in the dark one,
+   driven by CSS so the right icon is there before the app starts. */
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition:
+    color 200ms ease,
+    border-color 200ms ease;
+
+  &:hover {
+    color: var(--color-ink);
+    border-color: var(--color-accent);
+  }
+
+  svg {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.theme-toggle__moon {
+  fill: currentColor;
+}
+
+.theme-toggle__sun {
+  display: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+@mixin show-sun {
+  .theme-toggle__moon {
+    display: none;
+  }
+
+  .theme-toggle__sun {
+    display: block;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :host-context(html:not([data-theme='light'])) {
+    @include show-sun;
+  }
+}
+
+:host-context(html[data-theme='dark']) {
+  @include show-sun;
+}

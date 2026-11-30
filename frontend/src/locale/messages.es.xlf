@@ -278,9 +278,13 @@
           <context context-type="linenumber">48,49</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="themeToggle" datatype="html">
+        <source>Dark theme</source>
+        <target>Tema oscuro</target>
+      </trans-unit>
       <trans-unit id="heroAvailable" datatype="html">
-        <source>Open to internships</source>
-        <target>Disponible para pasantías</target>
+        <source>Open to new opportunities</source>
+        <target>Disponible para nuevas oportunidades</target>
       </trans-unit>
       <trans-unit id="projectView" datatype="html">
         <source>View project</source>

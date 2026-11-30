@@ -87,10 +87,16 @@
   color-scheme: dark;
 }
 
+/* Dark follows the device unless the visitor picked a theme (data-theme, set by the
+   inline script in index.html before first paint and by the header toggle). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     @include dark-tokens;
   }
+}
+
+:root[data-theme='dark'] {
+  @include dark-tokens;
 }
 
 *,
