@@ -47,8 +47,9 @@ class ProjectsApiTests {
     @Test
     void marksCourseworkAsAcademic() throws Exception {
         mockMvc.perform(get("/api/projects"))
-                .andExpect(jsonPath("$[*].academic").value(contains(false, false, true)));
+                .andExpect(jsonPath("$[*].academic").value(contains(false, true, true)));
         mockMvc.perform(get("/api/projects/proxy-cache-api")).andExpect(jsonPath("$.academic").value(true));
+        mockMvc.perform(get("/api/projects/bajo-sospecha")).andExpect(jsonPath("$.academic").value(true));
     }
 
     @Test
