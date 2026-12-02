@@ -283,8 +283,8 @@
         <target>Certificaciones</target>
       </trans-unit>
       <trans-unit id="academicTitle" datatype="html">
-        <source>Academic exercises</source>
-        <target>Ejercicios académicos</target>
+        <source>Academic projects</source>
+        <target>Proyectos académicos</target>
       </trans-unit>
       <trans-unit id="projectsTitle" datatype="html">
         <source>Projects</source>

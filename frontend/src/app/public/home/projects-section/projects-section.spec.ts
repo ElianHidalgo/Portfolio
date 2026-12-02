@@ -68,6 +68,23 @@ describe('ProjectsSection', () => {
     expect(el().querySelector('#academic a')?.getAttribute('href')).toBe('projects/b/');
   });
 
+  it('links coursework to its code and demo only when they exist', async () => {
+    await respond([
+      project('a', { academic: true, repoUrl: 'https://github.com/x/a', demoUrl: 'https://play.example/a' }),
+      project('b', { academic: true, repoUrl: 'https://github.com/x/b' }),
+      project('c', { academic: true }),
+    ]);
+
+    const links = Array.from(el().querySelectorAll('#academic li')).map((item) =>
+      Array.from(item.querySelectorAll('.project__links a')).map((a) => a.getAttribute('href')),
+    );
+    expect(links).toEqual([
+      ['https://github.com/x/a', 'https://play.example/a'],
+      ['https://github.com/x/b'],
+      [],
+    ]);
+  });
+
   it('shows technologies and only the links that exist', async () => {
     await respond([project('a', { repoUrl: 'https://github.com/x/a' })]);
 

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Component, computed } from '@angular/core';
 import { ProjectSummary } from '../../../core/models/project';
@@ -8,7 +9,7 @@ import { LocalizedPipe } from '../../../shared/localized.pipe';
 /** Loads its own data so a projects failure never hides the rest of the home page. */
 @Component({
   selector: 'app-projects-section',
-  imports: [LocalizedPipe, Icon],
+  imports: [LocalizedPipe, Icon, NgTemplateOutlet],
   templateUrl: './projects-section.html',
   styleUrl: './projects-section.scss',
 })
