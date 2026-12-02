@@ -70,7 +70,7 @@ export class SiteHeader {
   }
 }
 
-const NAV_SECTIONS = ['about', 'projects', 'skills', 'contact'];
+const NAV_SECTIONS = ['about', 'experience', 'projects', 'skills', 'contact'];
 
 /** The last nav section whose top has passed 40% of the viewport, or null above the first one. */
 export function sectionInView(doc: Document, viewportHeight: number): string | null {

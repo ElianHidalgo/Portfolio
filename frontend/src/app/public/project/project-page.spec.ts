@@ -17,6 +17,7 @@ function detail(overrides: Partial<ProjectDetail> = {}): ProjectDetail {
     demoUrl: null,
     imageUrl: null,
     featured: false,
+    academic: false,
     ...overrides,
   };
 }

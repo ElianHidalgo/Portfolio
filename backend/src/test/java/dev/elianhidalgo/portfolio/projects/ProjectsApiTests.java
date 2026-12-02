@@ -1,5 +1,6 @@
 package dev.elianhidalgo.portfolio.projects;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.startsWith;
@@ -35,12 +36,26 @@ class ProjectsApiTests {
     void listsPublishedProjectsInDisplayOrder() throws Exception {
         mockMvc.perform(get("/api/projects"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].slug").value(contains("portfolio", "gamevault", "proxy-cache-api")))
+                .andExpect(jsonPath("$[*].slug").value(contains("portfolio", "bajo-sospecha", "proxy-cache-api")))
                 .andExpect(jsonPath("$[0].title.en").value("Personal portfolio"))
                 .andExpect(jsonPath("$[0].technologies").value(hasItem("Spring Boot")))
                 .andExpect(jsonPath("$[0].repoUrl").value("https://github.com/ElianHidalgo/Portfolio"))
                 .andExpect(jsonPath("$[0].featured").value(true))
                 .andExpect(jsonPath("$[0].description").doesNotExist());
+    }
+
+    @Test
+    void marksCourseworkAsAcademic() throws Exception {
+        mockMvc.perform(get("/api/projects"))
+                .andExpect(jsonPath("$[*].academic").value(contains(false, false, true)));
+        mockMvc.perform(get("/api/projects/proxy-cache-api")).andExpect(jsonPath("$.academic").value(true));
+    }
+
+    @Test
+    void hidesGameVault() throws Exception {
+        mockMvc.perform(get("/api/projects/gamevault")).andExpect(status().isNotFound());
+        assertThat(jdbc.queryForObject("select 'MVVM' = any(technologies) from projects.project "
+                + "where slug = 'gamevault'", Boolean.class)).isFalse();
     }
 
     @Test
@@ -53,19 +68,20 @@ class ProjectsApiTests {
 
     @Test
     void hidesUnpublishedProjects() throws Exception {
-        jdbc.update("update projects.project set published = false where slug = 'gamevault'");
+        jdbc.update("update projects.project set published = false where slug = 'bajo-sospecha'");
 
         mockMvc.perform(get("/api/projects")).andExpect(jsonPath("$.length()").value(2));
-        mockMvc.perform(get("/api/projects/gamevault")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/projects/bajo-sospecha")).andExpect(status().isNotFound());
     }
 
     @Test
     void returnsProjectDetailBySlug() throws Exception {
-        mockMvc.perform(get("/api/projects/gamevault"))
+        mockMvc.perform(get("/api/projects/bajo-sospecha"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.title.es").value("GameVault"))
-                .andExpect(jsonPath("$.repoUrl").value("https://github.com/ElianHidalgo/GameVault"))
-                .andExpect(jsonPath("$.description.en").value(startsWith("GameVault is a cross-platform")));
+                .andExpect(jsonPath("$.title.es").value("Bajo Sospecha"))
+                .andExpect(jsonPath("$.repoUrl").value("https://github.com/ElianHidalgo/Bajo-Sospecha"))
+                .andExpect(jsonPath("$.demoUrl").value(startsWith("https://play.unity.com/")))
+                .andExpect(jsonPath("$.description.en").value(startsWith("Bajo Sospecha")));
     }
 
     @Test

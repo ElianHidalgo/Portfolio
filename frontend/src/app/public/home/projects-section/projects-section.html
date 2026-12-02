@@ -1,8 +1,8 @@
-@if (projects.hasValue() && projects.value().length > 0) {
+@if (main().length > 0) {
   <section id="projects" class="section" aria-labelledby="projects-title">
     <h2 id="projects-title" class="section__title" i18n="@@projectsTitle">Projects</h2>
     <div class="projects">
-      @for (project of projects.value(); track project.slug) {
+      @for (project of main(); track project.slug) {
         <article class="project">
           @if (project.imageUrl) {
             <img
@@ -45,7 +45,23 @@
       }
     </div>
   </section>
-} @else if (projects.error()) {
+}
+@if (academic().length > 0) {
+  <section id="academic" class="section" aria-labelledby="academic-title">
+    <h2 id="academic-title" class="section__title" i18n="@@academicTitle">Academic exercises</h2>
+    <ul class="exercises">
+      @for (project of academic(); track project.slug) {
+        <li class="exercise">
+          <h3 class="exercise__title">
+            <a [href]="'projects/' + project.slug + '/'">{{ project.title | localized }}</a>
+          </h3>
+          <p class="exercise__summary">{{ project.summary | localized }}</p>
+        </li>
+      }
+    </ul>
+  </section>
+}
+@if (projects.error()) {
   <section id="projects" class="section" aria-labelledby="projects-title">
     <h2 id="projects-title" class="section__title" i18n="@@projectsTitle">Projects</h2>
     <div class="projects__error" role="alert" data-state="error">

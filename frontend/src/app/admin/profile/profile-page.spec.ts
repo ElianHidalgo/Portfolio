@@ -21,6 +21,8 @@ const PROFILE: Profile = {
   avatarUrl: 'media/avatar.jpg',
   cvUrl: { es: 'cv/cv-es.pdf', en: null },
   skills: [],
+  experience: [],
+  certifications: [],
 };
 
 describe('ProfilePage', () => {

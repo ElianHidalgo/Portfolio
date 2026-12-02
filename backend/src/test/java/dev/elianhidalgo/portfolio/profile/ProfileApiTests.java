@@ -66,6 +66,28 @@ class ProfileApiTests {
     }
 
     @Test
+    void returnsExperienceNewestFirstWithItsFigures() throws Exception {
+        mockMvc.perform(get("/api/profile"))
+                .andExpect(jsonPath("$.experience[*].organization")
+                        .value(contains("Universidad de las Américas (UDLA)", "Tecnik.ec")))
+                .andExpect(jsonPath("$.experience[0].metric.value.es").value("75 %"))
+                .andExpect(jsonPath("$.about.es", containsString("tres bots redujeron en conjunto")))
+                .andExpect(jsonPath("$.about.en", containsString("three bots together cut")))
+                .andExpect(jsonPath("$.experience[0].startedOn").value("2026-05-01"))
+                .andExpect(jsonPath("$.experience[0].highlights.en.length()").value(4))
+                .andExpect(jsonPath("$.experience[1].metric.value.en").value("70+"))
+                .andExpect(jsonPath("$.experience[1].highlights.es.length()").value(3));
+    }
+
+    @Test
+    void returnsTheCiscoCertification() throws Exception {
+        mockMvc.perform(get("/api/profile"))
+                .andExpect(jsonPath("$.certifications.length()").value(1))
+                .andExpect(jsonPath("$.certifications[0].issuer").value("Cisco"))
+                .andExpect(jsonPath("$.certifications[0].year").value(2026));
+    }
+
+    @Test
     void returnsSkillsOrderedByDisplayOrderThenName() throws Exception {
         jdbc.update("insert into profile.skill (name, category, display_order) values ('Kotlin', 'BACKEND', 1)");
 

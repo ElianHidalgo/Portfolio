@@ -53,6 +53,8 @@ export interface ProjectUpdate {
   repoUrl: string | null;
   demoUrl: string | null;
   featured: boolean;
+  /** Coursework, listed apart from the main projects. */
+  academic: boolean;
   published: boolean;
 }
 

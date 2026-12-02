@@ -66,6 +66,10 @@
           <context context-type="linenumber">4,5</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="navExperience" datatype="html">
+        <source>Experience</source>
+        <target>Experiencia</target>
+      </trans-unit>
       <trans-unit id="navProjects" datatype="html">
         <source>Projects</source>
         <target>Proyectos</target>
@@ -265,6 +269,22 @@
           <context context-type="sourcefile">src/app/public/home/home-page.html</context>
           <context context-type="linenumber">14,17</context>
         </context-group>
+      </trans-unit>
+      <trans-unit id="experienceTitle" datatype="html">
+        <source>Experience</source>
+        <target>Experiencia</target>
+      </trans-unit>
+      <trans-unit id="experiencePresent" datatype="html">
+        <source>present</source>
+        <target>actualidad</target>
+      </trans-unit>
+      <trans-unit id="certificationsTitle" datatype="html">
+        <source>Certifications</source>
+        <target>Certificaciones</target>
+      </trans-unit>
+      <trans-unit id="academicTitle" datatype="html">
+        <source>Academic exercises</source>
+        <target>Ejercicios académicos</target>
       </trans-unit>
       <trans-unit id="projectsTitle" datatype="html">
         <source>Projects</source>

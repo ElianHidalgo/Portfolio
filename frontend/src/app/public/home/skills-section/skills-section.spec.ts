@@ -3,6 +3,8 @@ import { Profile } from '../../../core/models/profile';
 import { SkillsSection } from './skills-section';
 
 const profile = {
+  experience: [],
+  certifications: [],
   skills: [
     { id: 1, name: 'Python', category: 'BACKEND' },
     { id: 3, name: 'Java', category: 'BACKEND' },

@@ -10,6 +10,8 @@ export interface ProjectSummary {
   demoUrl: string | null;
   imageUrl: string | null;
   featured: boolean;
+  /** Coursework, listed apart from the main projects. */
+  academic: boolean;
 }
 
 /** Shape of `GET /api/projects/{slug}`. */

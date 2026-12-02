@@ -12,7 +12,8 @@ public record ProjectSummaryResponse(
         String repoUrl,
         String demoUrl,
         String imageUrl,
-        boolean featured) {
+        boolean featured,
+        boolean academic) {
 
     static ProjectSummaryResponse from(Project p) {
         return new ProjectSummaryResponse(
@@ -23,6 +24,7 @@ public record ProjectSummaryResponse(
                 p.getRepoUrl(),
                 p.getDemoUrl(),
                 p.getImageUrl(),
-                p.isFeatured());
+                p.isFeatured(),
+                p.isAcademic());
     }
 }

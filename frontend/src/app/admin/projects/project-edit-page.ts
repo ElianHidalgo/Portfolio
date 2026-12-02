@@ -79,6 +79,7 @@ export class ProjectEditPage implements HasUnsavedChanges {
     repoUrl: text(500, false, httpsLink),
     demoUrl: text(500, false, httpsLink),
     featured: new FormControl(false, { nonNullable: true }),
+    academic: new FormControl(false, { nonNullable: true }),
     published: new FormControl(false, { nonNullable: true }),
   });
 
@@ -197,6 +198,7 @@ export class ProjectEditPage implements HasUnsavedChanges {
       repoUrl: project.repoUrl ?? '',
       demoUrl: project.demoUrl ?? '',
       featured: project.featured,
+      academic: project.academic,
       published: project.published,
     });
   }
@@ -212,6 +214,7 @@ export class ProjectEditPage implements HasUnsavedChanges {
       repoUrl: optional(v.repoUrl),
       demoUrl: optional(v.demoUrl),
       featured: v.featured,
+      academic: v.academic,
       published: v.published,
     };
   }

@@ -18,6 +18,24 @@ export interface Skill {
   category: SkillCategory;
 }
 
+export interface Experience {
+  id: number;
+  role: LocalizedText;
+  organization: string;
+  /** ISO dates (`yyyy-MM-dd`); no end date means the current job. */
+  startedOn: string;
+  endedOn: string | null;
+  metric: { value: LocalizedText; label: LocalizedText } | null;
+  highlights: { es: string[]; en: string[] };
+}
+
+export interface Certification {
+  id: number;
+  name: string;
+  issuer: string;
+  year: number;
+}
+
 /** Shape of `GET /api/profile`. */
 export interface Profile {
   fullName: string;
@@ -30,4 +48,6 @@ export interface Profile {
   avatarUrl: string | null;
   cvUrl: OptionalLocalizedText;
   skills: Skill[];
+  experience: Experience[];
+  certifications: Certification[];
 }

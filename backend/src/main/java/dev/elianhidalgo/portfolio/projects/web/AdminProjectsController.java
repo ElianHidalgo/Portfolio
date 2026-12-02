@@ -36,6 +36,7 @@ class AdminProjectsController {
             String demoUrl,
             String imageUrl,
             boolean featured,
+            boolean academic,
             boolean published,
             int displayOrder) {
 
@@ -51,6 +52,7 @@ class AdminProjectsController {
                     p.getDemoUrl(),
                     p.getImageUrl(),
                     p.isFeatured(),
+                    p.isAcademic(),
                     p.isPublished(),
                     p.getDisplayOrder());
         }

@@ -20,6 +20,7 @@ const project = (id: number, published = true): AdminProject => ({
   demoUrl: null,
   imageUrl: null,
   featured: false,
+  academic: false,
   published,
   displayOrder: id,
 });

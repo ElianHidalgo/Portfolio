@@ -77,11 +77,11 @@ class AdminProjectsApiTests {
         for (var p : seeded) {
             owner.update("""
                     insert into projects.project (id, slug, title_es, title_en, summary_es, summary_en, description_es,
-                        description_en, technologies, repo_url, demo_url, image_url, featured, display_order, published,
-                        created_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?::varchar[], ?, ?, ?, ?, ?, ?, ?)""",
+                        description_en, technologies, repo_url, demo_url, image_url, featured, academic, display_order, published,
+                        created_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?::varchar[], ?, ?, ?, ?, ?, ?, ?, ?)""",
                     p.get("id"), p.get("slug"), p.get("title_es"), p.get("title_en"), p.get("summary_es"),
                     p.get("summary_en"), p.get("description_es"), p.get("description_en"), p.get("tech_text"),
-                    p.get("repo_url"), p.get("demo_url"), p.get("image_url"), p.get("featured"),
+                    p.get("repo_url"), p.get("demo_url"), p.get("image_url"), p.get("featured"), p.get("academic"),
                     p.get("display_order"), p.get("published"), p.get("created_at"));
         }
         ownerConnection.destroy();
@@ -110,6 +110,7 @@ class AdminProjectsApiTests {
         fields.put("repoUrl", "\"https://github.com/x/y\"");
         fields.put("demoUrl", "null");
         fields.put("featured", "false");
+        fields.put("academic", "false");
         fields.put("published", "false");
         fields.putAll(overrides);
         return fields.entrySet().stream().map(e -> "\"" + e.getKey() + "\":" + e.getValue())
@@ -155,14 +156,14 @@ class AdminProjectsApiTests {
 
     @Test
     void listsAllProjectsIncludingHidden() throws Exception {
-        send(put("/api/admin/projects/" + idOf("gamevault")), body(Map.of("published", "false")))
+        send(put("/api/admin/projects/" + idOf("bajo-sospecha")), body(Map.of("published", "false")))
                 .andExpect(status().isOk());
 
         call(get("/api/admin/projects"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "no-store"))
-                .andExpect(jsonPath("$.length()").value(3))
-                .andExpect(jsonPath("$[*].slug").value(contains("portfolio", "gamevault", "proxy-cache-api")));
+                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$[*].slug").value(contains("portfolio", "bajo-sospecha", "proxy-cache-api", "gamevault")));
         mockMvc.perform(get("/api/projects")).andExpect(jsonPath("$.length()").value(2));
     }
 
@@ -226,7 +227,7 @@ class AdminProjectsApiTests {
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.detail").value(containsString("slug")));
         }
-        assertThat(owner.queryForObject("select count(*) from projects.project", Integer.class)).isEqualTo(3);
+        assertThat(owner.queryForObject("select count(*) from projects.project", Integer.class)).isEqualTo(4);
     }
 
     @Test
@@ -253,7 +254,7 @@ class AdminProjectsApiTests {
 
     @Test
     void updatesEveryEditableField() throws Exception {
-        long id = idOf("gamevault");
+        long id = idOf("bajo-sospecha");
 
         send(put("/api/admin/projects/" + id), body(Map.of(
                         "title", text("Titulo", "Title"),
@@ -263,12 +264,13 @@ class AdminProjectsApiTests {
                         "repoUrl", "\"https://github.com/x/z\"",
                         "demoUrl", "\"https://demo.example/app\"",
                         "featured", "true",
+                        "academic", "true",
                         "published", "true")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id))
-                .andExpect(jsonPath("$.slug").value("gamevault"));
+                .andExpect(jsonPath("$.slug").value("bajo-sospecha"));
 
-        mockMvc.perform(get("/api/projects/gamevault"))
+        mockMvc.perform(get("/api/projects/bajo-sospecha"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title.es").value("Titulo"))
                 .andExpect(jsonPath("$.title.en").value("Title"))
@@ -276,12 +278,13 @@ class AdminProjectsApiTests {
                 .andExpect(jsonPath("$.description.es").value("Desc es"))
                 .andExpect(jsonPath("$.technologies").value(contains("Zig", "Angular", "Java")))
                 .andExpect(jsonPath("$.demoUrl").value("https://demo.example/app"))
-                .andExpect(jsonPath("$.featured").value(true));
+                .andExpect(jsonPath("$.featured").value(true))
+                .andExpect(jsonPath("$.academic").value(true));
     }
 
     @Test
     void updateIgnoresSlugAndImage() throws Exception {
-        long id = idOf("gamevault");
+        long id = idOf("bajo-sospecha");
         String imageBefore = owner.queryForObject("select image_url from projects.project where id = ?",
                 String.class, id);
 
@@ -290,7 +293,7 @@ class AdminProjectsApiTests {
                 .andExpect(status().isOk());
 
         assertThat(owner.queryForObject("select slug from projects.project where id = ?", String.class, id))
-                .isEqualTo("gamevault");
+                .isEqualTo("bajo-sospecha");
         assertThat(owner.queryForObject("select image_url from projects.project where id = ?", String.class, id))
                 .isEqualTo(imageBefore);
     }
@@ -368,17 +371,17 @@ class AdminProjectsApiTests {
 
         assertThat(owner.queryForObject("select published from projects.project where id = ?", Boolean.class, id))
                 .isTrue();
-        assertThat(owner.queryForObject("select count(*) from projects.project", Integer.class)).isEqualTo(3);
+        assertThat(owner.queryForObject("select count(*) from projects.project", Integer.class)).isEqualTo(4);
     }
 
     @Test
     void keepsAtLeastOnePublishedProject() throws Exception {
         long portfolio = idOf("portfolio");
-        long gamevault = idOf("gamevault");
+        long game = idOf("bajo-sospecha");
         long proxy = idOf("proxy-cache-api");
         String hide = body(Map.of("published", "false"));
 
-        send(put("/api/admin/projects/" + gamevault), hide).andExpect(status().isOk());
+        send(put("/api/admin/projects/" + game), hide).andExpect(status().isOk());
         send(put("/api/admin/projects/" + proxy), hide).andExpect(status().isOk());
 
         send(put("/api/admin/projects/" + portfolio), hide)
@@ -390,12 +393,12 @@ class AdminProjectsApiTests {
         assertThat(owner.queryForObject("select published from projects.project where id = ?", Boolean.class,
                 portfolio)).isTrue();
 
-        call(delete("/api/admin/projects/" + gamevault)).andExpect(status().isNoContent());
+        call(delete("/api/admin/projects/" + game)).andExpect(status().isNoContent());
     }
 
     @Test
     void deletesAProject() throws Exception {
-        long id = idOf("gamevault");
+        long id = idOf("bajo-sospecha");
 
         call(delete("/api/admin/projects/" + id)).andExpect(status().isNoContent());
 
@@ -421,12 +424,12 @@ class AdminProjectsApiTests {
 
         send(put("/api/admin/projects/order"), "{\"ids\":" + reversed + "}")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].slug").value(contains("proxy-cache-api", "gamevault", "portfolio")))
+                .andExpect(jsonPath("$[*].slug").value(contains("gamevault", "proxy-cache-api", "bajo-sospecha", "portfolio")))
                 .andExpect(jsonPath("$[0].displayOrder").value(0));
 
         assertThat(orderedIds()).isEqualTo(reversed);
         mockMvc.perform(get("/api/projects"))
-                .andExpect(jsonPath("$[*].slug").value(contains("proxy-cache-api", "gamevault", "portfolio")));
+                .andExpect(jsonPath("$[*].slug").value(contains("proxy-cache-api", "bajo-sospecha", "portfolio")));
     }
 
     @Test

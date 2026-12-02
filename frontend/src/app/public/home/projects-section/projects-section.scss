@@ -117,3 +117,30 @@
     margin: 0;
   }
 }
+
+/* Coursework: smaller than the projects, so the main work keeps the attention. */
+.exercises {
+  display: grid;
+  gap: var(--space-m);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exercise {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.exercise__title {
+  margin: 0;
+  font-size: var(--text-m);
+  font-weight: 600;
+}
+
+.exercise__summary {
+  max-width: 38rem;
+  margin: 0;
+  font-size: var(--text-s);
+  color: var(--color-muted);
+}

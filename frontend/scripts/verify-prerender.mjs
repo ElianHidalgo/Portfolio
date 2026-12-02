@@ -44,7 +44,7 @@ export function verifyPrerender(distDir, env = {}) {
       continue;
     }
     // The contact form needs its section and the API origin it posts to.
-    check(home, ['id="hero"', 'id="projects"', 'id="contact"', 'name="api-origin"']);
+    check(home, ['id="hero"', 'id="experience"', 'id="projects"', 'id="contact"', 'name="api-origin"']);
 
     if (locale === 'es') {
       // The admin area is served by these client-only shells (written by copy-root.mjs).

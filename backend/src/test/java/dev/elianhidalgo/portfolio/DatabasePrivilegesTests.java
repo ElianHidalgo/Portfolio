@@ -41,7 +41,7 @@ class DatabasePrivilegesTests {
                         + "order by 1", String.class);
 
         assertThat(tables).containsExactly("auth.admin_user", "contact.message",
-                "profile.profile", "profile.skill", "projects.project", "public.flyway_schema_history", "publishing.publication");
+                "profile.certification", "profile.experience", "profile.profile", "profile.skill", "projects.project", "public.flyway_schema_history", "publishing.publication");
     }
 
     @Test
@@ -99,6 +99,21 @@ class DatabasePrivilegesTests {
             connection.rollback();
             assertThat(statement.executeUpdate("update profile.profile set location = location")).isEqualTo(1);
             connection.rollback();
+        }
+    }
+
+    @Test
+    void runtimeRoleCanOnlyReadExperienceAndCertifications() throws SQLException {
+        try (Connection connection = asAppRole(); Statement statement = connection.createStatement()) {
+            for (String table : List.of("profile.experience", "profile.certification")) {
+                assertThat(statement.executeQuery("select * from " + table).next()).isTrue();
+                for (String write : List.of("delete from " + table, "update " + table + " set id = id",
+                        "insert into " + table + " select * from " + table)) {
+                    assertThatThrownBy(() -> statement.execute(write))
+                            .isInstanceOf(SQLException.class)
+                            .extracting(e -> ((SQLException) e).getSQLState()).isEqualTo(INSUFFICIENT_PRIVILEGE);
+                }
+            }
         }
     }
 

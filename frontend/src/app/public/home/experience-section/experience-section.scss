@@ -1,0 +1,101 @@
+/* One editorial row per job, separated by hairlines; the figure is the bold element. */
+.job,
+.certifications {
+  display: grid;
+  gap: var(--space-xs);
+  padding-block: var(--space-l);
+  border-bottom: 1px solid var(--color-line);
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}
+
+.job__role {
+  margin: 0;
+  font-size: var(--text-l);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.job__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-m);
+  margin: 0;
+  font-size: var(--text-s);
+  color: var(--color-muted);
+}
+
+.job__organization {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.job__metric {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-s);
+  margin: var(--space-xs) 0;
+}
+
+.job__figure {
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  color: var(--color-accent);
+}
+
+.job__highlights {
+  display: grid;
+  gap: var(--space-xs);
+  max-width: 38rem;
+  margin: 0;
+  padding-left: 1.1em;
+  color: var(--color-muted);
+
+  li::marker {
+    color: var(--color-accent);
+  }
+}
+
+.certifications__title {
+  margin: 0;
+  font-size: var(--text-s);
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.certifications__list {
+  display: grid;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-m);
+  }
+}
+
+.certifications__name {
+  font-size: var(--text-l);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.certifications__meta {
+  font-size: var(--text-s);
+  color: var(--color-muted);
+}

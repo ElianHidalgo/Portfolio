@@ -7,13 +7,14 @@ import { scrollToFragmentWhenReady } from '../../shared/fragment-scroll';
 import { revealSectionsOnScroll } from '../../shared/reveal-on-scroll';
 import { AboutSection } from './about-section/about-section';
 import { ContactSection } from './contact-section/contact-section';
+import { ExperienceSection } from './experience-section/experience-section';
 import { HeroSection } from './hero-section/hero-section';
 import { ProjectsSection } from './projects-section/projects-section';
 import { SkillsSection } from './skills-section/skills-section';
 
 @Component({
   selector: 'app-home-page',
-  imports: [HeroSection, AboutSection, ProjectsSection, SkillsSection, ContactSection],
+  imports: [HeroSection, AboutSection, ExperienceSection, ProjectsSection, SkillsSection, ContactSection],
   templateUrl: './home-page.html',
   styleUrl: './home-page.scss',
 })
@@ -35,7 +36,7 @@ export class HomePage {
       }
     });
     // 'projects' and 'skills' are handled by ProjectsSection: they shift when the projects render.
-    scrollToFragmentWhenReady(() => this.profile.hasValue(), ['about']);
+    scrollToFragmentWhenReady(() => this.profile.hasValue(), ['about', 'experience']);
 
     // Browser only (render hooks never run during prerender): once the sections exist.
     const host = inject(ElementRef<HTMLElement>);

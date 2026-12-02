@@ -112,6 +112,7 @@
 
     <div class="project-edit__checks">
       <label class="project-edit__check"><input id="featured" type="checkbox" formControlName="featured" /> Destacado</label>
+      <label class="project-edit__check"><input id="academic" type="checkbox" formControlName="academic" /> Ejercicio académico</label>
       <div class="project-edit__published">
         <label class="project-edit__check">
           <input id="published" type="checkbox" formControlName="published" [attr.aria-describedby]="!creating && conflict() ? 'published-error' : null" />

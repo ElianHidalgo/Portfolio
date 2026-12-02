@@ -34,6 +34,10 @@ public class Project {
     private String demoUrl;
     private String imageUrl;
     private boolean featured;
+
+    /** Coursework, listed apart from the main projects. */
+    private boolean academic;
+
     private int displayOrder;
     private boolean published;
     private Instant createdAt;
@@ -61,6 +65,7 @@ public class Project {
         this.repoUrl = changes.repoUrl();
         this.demoUrl = changes.demoUrl();
         this.featured = changes.featured();
+        this.academic = changes.academic();
         this.published = changes.published();
     }
 
@@ -79,6 +84,7 @@ public class Project {
     public String getDemoUrl() { return demoUrl; }
     public String getImageUrl() { return imageUrl; }
     public boolean isFeatured() { return featured; }
+    public boolean isAcademic() { return academic; }
     public int getDisplayOrder() { return displayOrder; }
     public boolean isPublished() { return published; }
     public Instant getCreatedAt() { return createdAt; }

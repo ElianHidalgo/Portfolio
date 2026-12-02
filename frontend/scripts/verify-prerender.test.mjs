@@ -22,7 +22,7 @@ test('requires the public SITE_URL when building on Cloudflare (Pages or Workers
 
 // `ngh="…"` is the hydration annotation Angular writes when hydration is set up correctly.
 const HOME = '<meta name="api-origin" content="https://api.example">'
-  + '<main ngh="0"><section id="hero"></section><section id="projects"></section><section id="contact"></section></main>';
+  + '<main ngh="0"><section id="hero"></section><section id="experience"></section><section id="projects"></section><section id="contact"></section></main>';
 const PROJECT = '<main ngh="0"><h1>GameVault</h1></main>';
 
 function dist(files) {
@@ -76,7 +76,7 @@ test('reports a missing locale and a locale without project pages', () => {
 });
 
 test('reports a home page without the contact section or the API origin', () => {
-  const home = '<main ngh="0"><section id="hero"></section><section id="projects"></section></main>';
+  const home = '<main ngh="0"><section id="hero"></section><section id="experience"></section><section id="projects"></section></main>';
   const problems = verifyPrerender(dist({ ...complete, 'es/index.html': home }));
   assert.equal(problems.length, 2);
   assert.ok(problems.every((p) => /es[\\/]index\.html/.test(p)));

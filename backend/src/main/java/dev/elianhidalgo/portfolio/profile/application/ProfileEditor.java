@@ -2,7 +2,6 @@ package dev.elianhidalgo.portfolio.profile.application;
 
 import dev.elianhidalgo.portfolio.profile.domain.ProfileChanges;
 import dev.elianhidalgo.portfolio.profile.domain.ProfileRepository;
-import dev.elianhidalgo.portfolio.profile.domain.SkillRepository;
 import java.time.Instant;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,17 +10,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProfileEditor {
 
     private final ProfileRepository profiles;
-    private final SkillRepository skills;
+    private final ProfileService profileService;
 
-    public ProfileEditor(ProfileRepository profiles, SkillRepository skills) {
+    public ProfileEditor(ProfileRepository profiles, ProfileService profileService) {
         this.profiles = profiles;
-        this.skills = skills;
+        this.profileService = profileService;
     }
 
     @Transactional
-    public ProfileWithSkills update(ProfileChanges changes) {
+    public FullProfile update(ProfileChanges changes) {
         var profile = profiles.findFirstByOrderByIdAsc().orElseThrow(ProfileNotFoundException::new);
         profile.update(changes, Instant.now());
-        return new ProfileWithSkills(profile, skills.findAllByOrderByDisplayOrderAscNameAsc());
+        return profileService.getProfile();
     }
 }

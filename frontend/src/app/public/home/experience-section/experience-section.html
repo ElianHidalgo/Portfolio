@@ -1,0 +1,47 @@
+@if (profile().experience.length > 0) {
+  <section id="experience" class="section" aria-labelledby="experience-title">
+    <h2 id="experience-title" class="section__title" i18n="@@experienceTitle">Experience</h2>
+    <div class="experience">
+      @for (job of profile().experience; track job.id) {
+        <article class="job">
+          <h3 class="job__role">{{ job.role | localized }}</h3>
+          <p class="job__meta">
+            <span class="job__organization">{{ job.organization }}</span>
+            <span>
+              {{ job.startedOn | date: 'MMM y' }} –
+              @if (job.endedOn) {
+                {{ job.endedOn | date: 'MMM y' }}
+              } @else {
+                <ng-container i18n="@@experiencePresent">present</ng-container>
+              }
+            </span>
+          </p>
+          @if (job.metric; as metric) {
+            <p class="job__metric">
+              <strong class="job__figure">{{ metric.value | localized }}</strong>
+              <span>{{ metric.label | localized }}</span>
+            </p>
+          }
+          <ul class="job__highlights">
+            @for (highlight of job.highlights[language]; track $index) {
+              <li>{{ highlight }}</li>
+            }
+          </ul>
+        </article>
+      }
+      @if (profile().certifications.length > 0) {
+        <div class="certifications">
+          <h3 class="certifications__title" i18n="@@certificationsTitle">Certifications</h3>
+          <ul class="certifications__list">
+            @for (certification of profile().certifications; track certification.id) {
+              <li>
+                <span class="certifications__name" translate="no">{{ certification.name }}</span>
+                <span class="certifications__meta">{{ certification.issuer }}, {{ certification.year }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </section>
+}

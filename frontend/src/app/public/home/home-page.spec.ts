@@ -24,6 +24,8 @@ function sampleProfile(overrides: Partial<Profile> = {}): Profile {
     avatarUrl: 'https://example.com/ada.png',
     cvUrl: { es: 'https://example.com/cv-es.pdf', en: 'https://example.com/cv-en.pdf' },
     skills: [{ id: 1, name: 'Java', category: 'BACKEND' }],
+    experience: [],
+    certifications: [],
     ...overrides,
   };
 }

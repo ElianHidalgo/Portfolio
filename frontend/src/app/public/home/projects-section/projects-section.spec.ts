@@ -17,6 +17,7 @@ function project(slug: string, overrides: Partial<ProjectSummary> = {}): Project
     demoUrl: null,
     imageUrl: null,
     featured: false,
+    academic: false,
     ...overrides,
   };
 }
@@ -57,6 +58,14 @@ describe('ProjectsSection', () => {
     const links = Array.from(el().querySelectorAll('#projects h3 a'));
     expect(links.map((a) => a.getAttribute('href'))).toEqual(['projects/a/', 'projects/b/']);
     expect(links.map((a) => a.textContent?.trim())).toEqual(['Project a', 'Project b']);
+  });
+
+  it('lists coursework in its own section', async () => {
+    await respond([project('a'), project('b', { academic: true })]);
+
+    expect(texts('#projects h3 a')).toEqual(['Project a']);
+    expect(texts('#academic h3 a')).toEqual(['Project b']);
+    expect(el().querySelector('#academic a')?.getAttribute('href')).toBe('projects/b/');
   });
 
   it('shows technologies and only the links that exist', async () => {

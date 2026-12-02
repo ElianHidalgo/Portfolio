@@ -20,6 +20,7 @@ const PROJECT: AdminProject = {
   demoUrl: null,
   imageUrl: 'media/p.png',
   featured: true,
+  academic: true,
   published: true,
   displayOrder: 1,
 };

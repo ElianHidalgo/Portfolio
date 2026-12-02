@@ -18,6 +18,8 @@ const PROFILE: Profile = {
   linkedinUrl: null,
   avatarUrl: null,
   cvUrl: { es: null, en: null },
+  experience: [],
+  certifications: [],
   skills: [
     { id: 1, name: 'React', category: 'FRONTEND' },
     { id: 2, name: 'Java', category: 'BACKEND' },

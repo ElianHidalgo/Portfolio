@@ -14,5 +14,6 @@ public record ProjectChanges(
         String repoUrl,
         String demoUrl,
         boolean featured,
+        boolean academic,
         boolean published) {
 }

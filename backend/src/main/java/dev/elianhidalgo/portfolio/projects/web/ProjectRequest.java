@@ -35,6 +35,7 @@ public record ProjectRequest(
         @Size(max = 500) @SafeLink String repoUrl,
         @Size(max = 500) @SafeLink String demoUrl,
         @NotNull Boolean featured,
+        @NotNull Boolean academic,
         @NotNull Boolean published) {
 
     static final String SLUG = "[a-z0-9]+(-[a-z0-9]+)*";
@@ -79,6 +80,7 @@ public record ProjectRequest(
             @Size(max = 500) @SafeLink String repoUrl,
             @Size(max = 500) @SafeLink String demoUrl,
             @NotNull Boolean featured,
+            @NotNull Boolean academic,
             @NotNull Boolean published) {
 
         public Create {
@@ -89,7 +91,7 @@ public record ProjectRequest(
         }
 
         ProjectRequest form() {
-            return new ProjectRequest(title, summary, description, technologies, repoUrl, demoUrl, featured, published);
+            return new ProjectRequest(title, summary, description, technologies, repoUrl, demoUrl, featured, academic, published);
         }
     }
 
@@ -101,7 +103,7 @@ public record ProjectRequest(
 
     ProjectChanges toChanges() {
         return new ProjectChanges(title.es(), title.en(), summary.es(), summary.en(), description.es(),
-                description.en(), technologies, repoUrl, demoUrl, featured, published);
+                description.en(), technologies, repoUrl, demoUrl, featured, academic, published);
     }
 
     /** Technologies are stored stripped. */
