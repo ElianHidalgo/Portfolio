@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.2</version>
+		<version>4.2.0</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>dev.elianhidalgo</groupId>
@@ -15,7 +15,7 @@
 	<description>Personal portfolio API</description>
 	<properties>
 		<java.version>17</java.version>
-		<spring-modulith.version>2.1.2</spring-modulith.version>
+		<spring-modulith.version>2.2.0</spring-modulith.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -54,14 +54,14 @@
 		<dependency>
 			<groupId>com.bucket4j</groupId>
 			<artifactId>bucket4j_jdk17-core</artifactId>
-			<version>8.22.0</version>
+			<version>8.23.0</version>
 		</dependency>
 		<!-- OpenAPI docs + Swagger UI; off unless SPRINGDOC_ENABLED=true (local development only).
 		     3.2.0 is the line built against Spring Boot 4.1.x (3.2.1 moved to Boot 4.2). -->
 		<dependency>
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-			<version>3.2.0</version>
+			<version>3.2.1</version>
 		</dependency>
 		<dependency>
 			<groupId>org.postgresql</groupId>
