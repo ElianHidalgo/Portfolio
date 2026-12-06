@@ -83,6 +83,6 @@ them, write a new migration.
 
 | What | Location | Status |
 |---|---|---|
-| CV in Spanish | `frontend/public/cv/cv-es.pdf` | Uploaded (no phone number) |
-| CV in English | `frontend/public/cv/cv-en.pdf` | Uploaded (no phone number) |
+| CV in Spanish | `frontend/public/cv/cv-es.pdf` | Generated from `content/cv/cv-es.html` (`node content/cv/build-cv.mjs`) |
+| CV in English | `frontend/public/cv/cv-en.pdf` | Generated from `content/cv/cv-en.html` (same command) |
 | Profile photo (optional) | `frontend/public/images/avatar.jpg` | Not uploaded — square, ≥ 640×640 px, JPG/WebP, < 300 KB |

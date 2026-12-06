@@ -82,7 +82,7 @@ class ProjectsApiTests {
                 .andExpect(jsonPath("$.title.es").value("Bajo Sospecha"))
                 .andExpect(jsonPath("$.repoUrl").value("https://github.com/ElianHidalgo/Bajo-Sospecha"))
                 .andExpect(jsonPath("$.demoUrl").value(startsWith("https://play.unity.com/")))
-                .andExpect(jsonPath("$.description.en").value(startsWith("Bajo Sospecha")));
+                .andExpect(jsonPath("$.description.en").value(startsWith("Built for the Video Game Development course (UDLA) in a team of two.")));
     }
 
     @Test
