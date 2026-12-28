@@ -18,8 +18,8 @@ for a new migration.
 
 ## Headline (one line, under your name)
 
-- ES: Estudiante de Ingeniería de Software enfocado en backend y DevOps
-- EN: Software Engineering student focused on backend and DevOps
+- ES: Estudiante de Ingeniería de Software enfocado en SRE y DevOps
+- EN: Software Engineering student focused on SRE and DevOps
 
 ## About me (blank line between paragraphs)
 

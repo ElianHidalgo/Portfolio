@@ -105,7 +105,7 @@ class AdminProfileApiTests {
                 .andExpect(jsonPath("$.linkedinUrl").value("https://www.linkedin.com/in/ana"))
                 .andExpect(jsonPath("$.avatarUrl").value("avatar.png"))
                 .andExpect(jsonPath("$.cvUrl.en").value("cv/cv-en.pdf"))
-                .andExpect(jsonPath("$.skills.length()").value(20));
+                .andExpect(jsonPath("$.skills.length()").value(21));
 
         mockMvc.perform(get("/api/profile"))
                 .andExpect(jsonPath("$.fullName").value("Ana"))

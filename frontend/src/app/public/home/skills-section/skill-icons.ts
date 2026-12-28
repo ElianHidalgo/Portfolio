@@ -65,6 +65,8 @@ export const SKILL_ICONS: Readonly<Record<string, SkillIcon>> = {
   postgres: brands.postgresql,
   sqlite: brands.sqlite,
   docker: brands.docker,
+  kubernetes: brands.kubernetes,
+  k8s: brands.kubernetes,
   git: brands.git,
   github: brands.github,
   linux: brands.linux,

@@ -20,18 +20,19 @@ describe('skillIcon', () => {
     expect(skillIcon('Something new', 'FRONTEND')).toBe(CATEGORY_ICONS.FRONTEND);
   });
 
-  it('gives every current skill an icon, with a brand logo for the 16 known ones', () => {
+  it('gives every current skill an icon, with a brand logo for the 17 known ones', () => {
     const current: Array<[string, SkillCategory]> = [
       ['Java', 'BACKEND'], ['Spring Boot', 'BACKEND'], ['C#', 'BACKEND'], ['.NET', 'BACKEND'],
       ['Python', 'BACKEND'], ['Angular', 'FRONTEND'], ['TypeScript', 'FRONTEND'], ['.NET MAUI', 'FRONTEND'],
       ['SQL Server', 'DATABASE'], ['PL/SQL', 'DATABASE'], ['PostgreSQL', 'DATABASE'], ['SQLite', 'DATABASE'],
-      ['Docker', 'DEVOPS'], ['Git', 'DEVOPS'], ['GitHub', 'DEVOPS'], ['Linux', 'DEVOPS'], ['Bash', 'DEVOPS'],
+      ['Docker', 'DEVOPS'], ['Kubernetes', 'DEVOPS'], ['Git', 'DEVOPS'], ['GitHub', 'DEVOPS'],
+      ['Linux', 'DEVOPS'], ['Bash', 'DEVOPS'],
       ['Automation Anywhere (RPA)', 'TOOLS'], ['Banner Ellucian', 'TOOLS'], ['Active Directory', 'TOOLS'],
     ];
     const fallbacks = new Set(Object.values(CATEGORY_ICONS));
     const icons = current.map(([name, category]) => skillIcon(name, category));
     icons.forEach((icon) => expect(icon.path.length).toBeGreaterThan(0));
-    expect(icons.filter((icon) => !fallbacks.has(icon))).toHaveLength(16);
+    expect(icons.filter((icon) => !fallbacks.has(icon))).toHaveLength(17);
   });
 
   it('only keeps brand colours with at least 3:1 contrast against each theme paper', () => {

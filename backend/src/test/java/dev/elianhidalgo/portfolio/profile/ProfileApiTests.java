@@ -42,8 +42,8 @@ class ProfileApiTests {
         mockMvc.perform(get("/api/profile"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fullName").value("Victor Hidalgo"))
-                .andExpect(jsonPath("$.headline.en").value("Software Engineering student focused on backend and DevOps"))
-                .andExpect(jsonPath("$.headline.es").value("Estudiante de Ingeniería de Software enfocado en backend y DevOps"))
+                .andExpect(jsonPath("$.headline.en").value("Software Engineering student focused on SRE and DevOps"))
+                .andExpect(jsonPath("$.headline.es").value("Estudiante de Ingeniería de Software enfocado en SRE y DevOps"))
                 .andExpect(jsonPath("$.location").value("Quito, Ecuador"))
                 .andExpect(jsonPath("$.githubUrl").value("https://github.com/ElianHidalgo"))
                 .andExpect(jsonPath("$.linkedinUrl").value("https://www.linkedin.com/in/victor-hidalgo-889249303/"))
@@ -98,7 +98,7 @@ class ProfileApiTests {
 
         mockMvc.perform(get("/api/profile"))
                 .andExpect(jsonPath("$.skills[0:3].name").value(contains("Java", "Kotlin", "Spring Boot")))
-                .andExpect(jsonPath("$.skills.length()").value(21))
+                .andExpect(jsonPath("$.skills.length()").value(22))
                 .andExpect(jsonPath("$.skills[0].category").value("BACKEND"));
     }
 
