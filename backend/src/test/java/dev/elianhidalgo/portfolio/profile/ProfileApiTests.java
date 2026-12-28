@@ -52,31 +52,36 @@ class ProfileApiTests {
     }
 
     @Test
-    void describesTheUdlaInternshipAsFinished() throws Exception {
-        // The UDLA internship ended on 2026-11-12 (May–November 2026).
+    void describesTheCurrentSreInternshipAndTheFinishedUdlaOne() throws Exception {
+        // SRE internship at Banco Pichincha since December 2026; UDLA ended on 2026-11-12.
         mockMvc.perform(get("/api/profile"))
                 .andExpect(jsonPath("$.about.es", allOf(
-                        containsString("busco una pasantía en desarrollo backend, DevOps o infraestructura"),
-                        containsString("Entre mayo y noviembre de 2026 hice mi pasantía en la UDLA"),
-                        not(containsString("pasantía actual")))))
+                        containsString("Desde diciembre de 2026 hago mi pasantía como SRE en Banco Pichincha"),
+                        containsString("Antes, entre mayo y noviembre de 2026, hice mi pasantía en la UDLA"),
+                        not(containsString("busco una pasantía")))))
                 .andExpect(jsonPath("$.about.en", allOf(
-                        containsString("looking for an internship in backend development, DevOps or infrastructure"),
-                        containsString("From May to November 2026 I interned at UDLA"),
-                        not(containsString("current internship")))));
+                        containsString("Since December 2026 I have been an SRE intern at Banco Pichincha"),
+                        containsString("Before that, from May to November 2026, I interned at UDLA"),
+                        not(containsString("looking for an internship")))));
     }
 
     @Test
     void returnsExperienceNewestFirstWithItsFigures() throws Exception {
         mockMvc.perform(get("/api/profile"))
                 .andExpect(jsonPath("$.experience[*].organization")
-                        .value(contains("Universidad de las Américas (UDLA)", "Tecnik.ec")))
-                .andExpect(jsonPath("$.experience[0].metric.value.es").value("75 %"))
+                        .value(contains("Banco Pichincha", "Universidad de las Américas (UDLA)", "Tecnik.ec")))
+                .andExpect(jsonPath("$.experience[0].role.en").value("SRE Intern"))
+                .andExpect(jsonPath("$.experience[0].startedOn").value("2026-12-01"))
+                .andExpect(jsonPath("$.experience[0].endedOn").doesNotExist())
+                .andExpect(jsonPath("$.experience[0].metric").doesNotExist())
+                .andExpect(jsonPath("$.experience[0].highlights.es.length()").value(3))
+                .andExpect(jsonPath("$.experience[1].metric.value.es").value("75 %"))
                 .andExpect(jsonPath("$.about.es", containsString("tres bots redujeron en conjunto")))
                 .andExpect(jsonPath("$.about.en", containsString("three bots together cut")))
-                .andExpect(jsonPath("$.experience[0].startedOn").value("2026-05-01"))
-                .andExpect(jsonPath("$.experience[0].highlights.en.length()").value(4))
-                .andExpect(jsonPath("$.experience[1].metric.value.en").value("70+"))
-                .andExpect(jsonPath("$.experience[1].highlights.es.length()").value(3));
+                .andExpect(jsonPath("$.experience[1].startedOn").value("2026-05-01"))
+                .andExpect(jsonPath("$.experience[1].highlights.en.length()").value(4))
+                .andExpect(jsonPath("$.experience[2].metric.value.en").value("70+"))
+                .andExpect(jsonPath("$.experience[2].highlights.es.length()").value(3));
     }
 
     @Test

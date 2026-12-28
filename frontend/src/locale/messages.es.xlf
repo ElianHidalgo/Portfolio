@@ -302,10 +302,6 @@
         <source>Dark theme</source>
         <target>Tema oscuro</target>
       </trans-unit>
-      <trans-unit id="heroAvailable" datatype="html">
-        <source>Open to new opportunities</source>
-        <target>Disponible para nuevas oportunidades</target>
-      </trans-unit>
       <trans-unit id="projectView" datatype="html">
         <source>View project</source>
         <target>Ver proyecto</target>
